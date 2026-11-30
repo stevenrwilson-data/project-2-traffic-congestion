@@ -13,6 +13,25 @@ import matplotlib.pyplot as plt
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+# ---------------------------------------------------------------------------
+# PORTFOLIO CHART THEME — SINGLE SOURCE OF TRUTH
+# Edit srw-charts.mplstyle (next to this script) to change global chart styling.
+# ---------------------------------------------------------------------------
+SRW_THEME_FILE = Path(__file__).resolve().parent / "srw-charts.mplstyle"
+if not SRW_THEME_FILE.is_file():
+    raise FileNotFoundError(f"Portfolio chart theme not found: {SRW_THEME_FILE}")
+plt.style.use(str(SRW_THEME_FILE))
+SRW_FIELD = "#041f2c"
+SRW_PANEL = "#062836"
+SRW_SAND = "#e0d68a"
+SRW_SALMON = "#f7a399"
+SRW_TICK = "#e8c9bf"
+SRW_FRAME = "#3d5560"
+SRW_PALETTE = ["#e0d68a", "#f7a399", "#7cc6b4", "#c4a64a", "#b86c6c", "#6fa8c9"]
+SRW_FONT = "Montserrat"
+SRW_DPI = 200
+
+
 # ===================== SWITCHES: EDIT HERE =====================
 # All OFF: running this file reads no data and writes no outputs.
 # Change only the sections you want to run to True; save; then run:
@@ -44,7 +63,11 @@ RUN_BATCH_6_PART_3 = False
 RUN_BATCH_7_PART_1 = False
 RUN_BATCH_7_PART_2 = False
 RUN_BATCH_7_PART_3 = False
-RUN_BATCH_7A = True
+RUN_BATCH_7A = False
+RUN_BATCH_7B = False
+RUN_BATCH_7B_REPLOT = False
+RUN_BIG_C_AUDIT_CHECKS = False
+RUN_BIG_C_FOLLOWUP_CHECKS = True
 
 # ===================== SETTINGS: EDIT HERE =====================
 RAW_DATA_FOLDER = Path('station_5min')
@@ -315,7 +338,7 @@ BATCH_7_BATCH5_PART1_FOLDER = Path('audit_reports/batch_5_part_1_prebreakdown_co
 BATCH_7_BATCH5_PART3_FOLDER = Path('audit_reports/batch_5_part_3_duration_recovery')
 BATCH_7_BATCH4_FOLDER = Path('audit_reports/batch_4_breakdown_detection_v2')
 BATCH_7_REPORT_FOLDER = Path('audit_reports/batch_7_portfolio_packaging')
-BATCH_7_PORTFOLIO_FIGURE_FOLDER = Path('portfolio_figures')
+BATCH_7_PORTFOLIO_FIGURE_FOLDER = None
 BATCH_7_README = Path('README.md')
 BATCH_7_METHODS = Path('METHODS.md')
 BATCH_7_RESULTS = Path('RESULTS.md')
@@ -378,22 +401,14 @@ BATCH_4_SOURCES = [
 # Plotting code below must reference these constants rather than define
 # colors, fonts, or colormaps locally.
 
-BRAND_COLORS = [
-    '#08415C',  # blue
-    '#8E443D',  # brick
-    '#511730',  # plum
-    '#E0D68A',  # sand
-    '#F7A399',  # salmon
-    '#041F2C',  # field
-]
-
-THEME_BACKGROUND = '#F4F0E6'
-THEME_TEXT = BRAND_COLORS[5]
-THEME_GRID = BRAND_COLORS[4]
-THEME_BODY_FONT = 'Montserrat'
-THEME_TITLE_FONT = 'Archivo Black'
+BRAND_COLORS = SRW_PALETTE
+THEME_BACKGROUND = SRW_FIELD
+THEME_TEXT = SRW_SALMON
+THEME_GRID = SRW_FRAME
+THEME_BODY_FONT = SRW_FONT
+THEME_TITLE_FONT = SRW_FONT
 THEME_HEATMAP_CMAP = 'viridis'
-THEME_WHITE = 'white'
+THEME_WHITE = SRW_TICK  # legible annotation color on dark charts
 THEME_TRANSPARENT = 'none'
 
 # Semantic colors used across the traffic project.
@@ -529,24 +544,7 @@ THEME_REFERENCE_LINEWIDTH_B6 = 1.8
 THEME_ANNOTATION_OFFSET_B6 = (0, 7)
 THEME_ROTATION_B6 = 25
 
-plt.rcParams.update({
-    'axes.prop_cycle': plt.cycler(color=BRAND_COLORS),
-    'font.family': THEME_BODY_FONT,
-    'font.size': 12,
-    'axes.titlesize': 18,
-    'axes.labelsize': 13,
-    'xtick.labelsize': 11,
-    'ytick.labelsize': 11,
-    'legend.fontsize': 12,
-    'figure.facecolor': THEME_BACKGROUND,
-    'axes.facecolor': THEME_BACKGROUND,
-    'axes.labelcolor': THEME_TEXT,
-    'xtick.color': THEME_TEXT,
-    'ytick.color': THEME_TEXT,
-    'text.color': THEME_TEXT,
-    'grid.color': THEME_GRID,
-    'grid.linewidth': 0.5,
-})
+# Shared matplotlib theme above controls all rcParams.
 
 # Existing output folders are protected. To rerun a section, change its
 # output folder above to a new name. Ignore large selection folders in Git.
@@ -584,9 +582,9 @@ STRING_COLUMNS = ['timestamp', 'direction', 'lane_type']
 
 BATCH_7A_REPORT_FOLDER = Path('audit_reports/batch_7a_corrective_review_v3')
 BATCH_7A_IMAGE_FOLDER = Path(__file__).resolve().parent / 'images'
-BATCH_7A_REVISED_FIGURE_FOLDER = Path('portfolio_figures_revised_v3')
-BATCH_7A_FULL_DAY_CACHE = Path(
-    'audit_reports/batch_7a_full_day_corridor_cache.parquet'
+BATCH_7A_REVISED_FIGURE_FOLDER = None
+BATCH_7_FULL_DAY_CONTEXT_CACHE = Path(
+    'cache/batch_7b_full_day_corridor_context.parquet'
 )
 
 BATCH_7A_BATCH2_SELECTION_FOLDER = Path(
@@ -633,6 +631,8 @@ BATCH_7A_FIGURES_REVISED_FILE = Path('FIGURES_REVISED.md')
 BATCH_7A_FORCE_EXCLUDE_FIGURES = [
     'images/traffic_b4_onsets_by_hour.png',
     'images/traffic_b4_event_counts_by_method.png',
+    'images/traffic_b4_part2_state_vs_onset_counts.png',
+    'images/traffic_b4_threshold_sensitivity.png',
     'images/traffic_b3_lane_consistency.png',
     'images/traffic_b5p4_breakdown_probability_plm.png',
     'images/traffic_b6_leave_one_out_duration_robustness.png',
@@ -640,6 +640,54 @@ BATCH_7A_FORCE_EXCLUDE_FIGURES = [
     'images/traffic_b6_abrupt_onset_concentration.png',
     'images/traffic_b5p3_recovery_survival.png',
 ]
+
+
+# --------------------- Batch 7B: final code sensitivity checks ---------------------
+BATCH_7B_REPORT_FOLDER = Path('audit_reports/batch_7b_final_code_checks_v2')
+BATCH_7B_IMAGE_FOLDER = Path(__file__).resolve().parent / 'images'
+BATCH_7B_CONTROL_PRE_SPEED_MIN_MPH = 50
+BATCH_7B_PERSISTENCE_SPEED_MAX_MPH = 40
+BATCH_7B_PERSISTENCE_ADDITIONAL_INTERVALS = 1
+BATCH_7B_PROFILE_MINUTES = list(range(-30, 35, 5))
+BATCH_7B_PREWINDOW_START_MINUTE = -30
+BATCH_7B_PREWINDOW_END_MINUTE = -10
+BATCH_7B_PREWINDOW_MEDIAN_MIN_MPH = 50
+BATCH_7B_REPLOT_PROFILE_CSV = BATCH_7B_REPORT_FOLDER / 'batch_7b_persistence_profile_sensitivity.csv'
+BATCH_7B_REPLOT_CONTROL_CSV = BATCH_7B_REPORT_FOLDER / 'batch_7b_freeflow_matched_control_profiles.csv'
+BATCH_7B_REPLOT_MINUTES = [-10, -5]
+
+
+# --------------------- Big C full chart audit: Part 1 data checks ---------------------
+# Run these checks before any chart redraws. The audit explicitly requires the
+# printouts first because D1-D7 can change downstream chart values.
+BIG_C_AUDIT_REPORT_FOLDER = Path('audit_reports/big_c_chart_audit_checks_v1')
+BIG_C_AUDIT_EVENT_IDS_REPEAT_CHECK = [330, 332]
+BIG_C_AUDIT_D2_STATION_ID = 716152
+BIG_C_AUDIT_D2_DATE = '2026-03-02'
+BIG_C_AUDIT_D2_START = '2026-03-02 04:00:00'
+BIG_C_AUDIT_D2_END = '2026-03-02 07:30:00'
+BIG_C_AUDIT_D3_DATE = '2026-02-01'
+BIG_C_AUDIT_D3_START = '2026-02-01 11:10:00'
+BIG_C_AUDIT_D3_END = '2026-02-01 13:10:00'
+BIG_C_AUDIT_GRID_FREQUENCY = '5min'
+BIG_C_AUDIT_REPEAT_START_MINUTE = -30
+BIG_C_AUDIT_REPEAT_END_MINUTE = -5
+BIG_C_AUDIT_EXPECTED_EVENT_COUNT = 10
+BIG_C_AUDIT_EXPECTED_CENSORED_COUNT = 62
+
+# Big C follow-up checks D8-D10 (print/report only; nothing is redrawn).
+BIG_C_FOLLOWUP_REPORT_FOLDER = Path('audit_reports/big_c_followup_checks_d8_d10')
+BIG_C_FOLLOWUP_STALE_MIN_RUN_INTERVALS = 3
+BIG_C_FOLLOWUP_LONGEST_RUNS_TO_PRINT = 20
+BIG_C_FOLLOWUP_EVENT_WINDOW_MINUTES = 30
+BIG_C_FOLLOWUP_D9_DATE = '2026-03-02'
+BIG_C_FOLLOWUP_D9_START = '2026-03-02 04:00:00'
+BIG_C_FOLLOWUP_D9_END = '2026-03-02 06:30:00'
+BIG_C_FOLLOWUP_D9_ZERO_ROWS_TO_PRINT = 100
+BIG_C_FOLLOWUP_D9_EXCLUSION_SETS = {
+    'exclude_346': [346],
+    'exclude_346_and_340': [346, 340],
+}
 
 
 # ============================================================
@@ -668,6 +716,32 @@ THEME_GROUP_BAR_WIDTH_B7A = 0.24
 THEME_GROUP_BAR_OFFSETS_B7A = (-0.24, 0.0, 0.24)
 THEME_RECOVERY_START_MINUTES_B7A = 0.0
 THEME_RECOVERY_START_PROBABILITY_B7A = 1.0
+THEME_TIGHT_RECT_B3_THRESHOLD = (0, 0, 1, 0.92)
+THEME_Y_HEADROOM_B3_THRESHOLD = 1.12
+THEME_EPISODE_WSPACE_B7A = 0.26
+THEME_EPISODE_HSPACE_B7A = 0.34
+THEME_CENSOR_MARKER_B7A = '|'
+THEME_CENSOR_MARKER_SIZE_B7A = 12
+THEME_CENSOR_MARKER_EDGEWIDTH_B7A = 1.8
+THEME_FIGSIZE_B7B_PROFILE = (13, 7)
+THEME_FIGSIZE_B7B_CONTROLS = (16, 6)
+THEME_FIGSIZE_B7B_PREONSET = (16, 6)
+THEME_LINEWIDTH_B7B_PRIMARY = 2.3
+THEME_LINEWIDTH_B7B_SENSITIVITY = 2.0
+THEME_BOX_WIDTH_B7B = 0.60
+THEME_MARKER_B7B_PRIMARY = 'o'
+THEME_MARKER_B7B_PERSISTENT = 's'
+THEME_MARKER_B7B_CONTROL = '^'
+THEME_COLOR_B7B_PRIMARY = THEME_BREAKDOWN
+THEME_COLOR_B7B_PERSISTENT = THEME_SECONDARY
+THEME_COLOR_B7B_CONTROL = THEME_CONTROL
+THEME_LINESTYLE_B7B_PRIMARY = '-'
+THEME_LINESTYLE_B7B_PERSISTENT = THEME_LINESTYLE_DASHED
+THEME_LINESTYLE_B7B_CONTROL = THEME_LINESTYLE_DOTTED
+THEME_PREONSET_LEGEND_NCOL = 3
+THEME_PREONSET_LEGEND_ANCHOR = (0.5, 1.02)
+THEME_PREONSET_LEGEND_LOC = 'lower center'
+THEME_ANNOTATION_OFFSET_B3 = (0, 4)
 
 
 
@@ -4091,13 +4165,16 @@ def run_batch_3():
         axes[1].set_xlabel('Minimum Observed Coverage (%)')
         axes[1].set_ylabel('Simultaneous All-Station Hours')
         axes[1].set_xticks(BATCH_3_THRESHOLDS)
-        axes[1].set_ylim(bottom=THEME_AXIS_MIN_ZERO)
+        axes[1].set_ylim(
+            THEME_AXIS_MIN_ZERO,
+            threshold_plot.simultaneous_hours.max() * THEME_Y_HEADROOM_B3_THRESHOLD,
+        )
         axes[1].grid(alpha=THEME_GRID_ALPHA_LIGHT)
         for row in threshold_plot.itertuples():
             axes[1].annotate(
                 f'{row.simultaneous_hours:,.0f} h',
                 (row.threshold, row.simultaneous_hours),
-                xytext=THEME_ANNOTATION_OFFSET_7,
+                xytext=THEME_ANNOTATION_OFFSET_B3,
                 textcoords=THEME_TEXTCOORDS,
                 ha=THEME_ALIGN_CENTER,
                 fontsize=THEME_ANNOTATION_SIZE,
@@ -4108,7 +4185,7 @@ def run_batch_3():
             fontfamily=THEME_TITLE_FONT,
             fontsize=THEME_SUPTITLE_SIZE,
         )
-        fig.tight_layout()
+        fig.tight_layout(rect=THEME_TIGHT_RECT_B3_THRESHOLD)
         fig.savefig(
             BATCH_3_IMAGE_FOLDER / 'traffic_b3_threshold_sensitivity.png',
             dpi=THEME_DPI,
@@ -4368,44 +4445,31 @@ def run_batch_3():
         lane_plot['plot_order'] = lane_plot.coverage_band.map(lane_order)
         lane_plot = lane_plot.sort_values('plot_order')
 
-        fig, axes = plt.subplots(1, 2, figsize=THEME_FIGSIZE_15_6)
+        fig, ax = plt.subplots(figsize=THEME_FIGSIZE_12_7)
 
-        axes[0].bar(
-            lane_plot.coverage_band,
-            lane_plot.median_abs_difference,
-        )
-        axes[0].set_title(
-            'Station vs. Physical-Lane Coverage',
-            fontfamily=THEME_TITLE_FONT,
-        )
-        axes[0].set_xlabel('Station Observed Coverage Band')
-        axes[0].set_ylabel('Median Absolute Difference (Percentage Points)')
-        axes[0].grid(axis=THEME_GRID_AXIS_Y, alpha=THEME_GRID_ALPHA_MEDIUM)
-        axes[0].grid(axis=THEME_GRID_AXIS_X, visible=THEME_GRID_VISIBLE_OFF)
-
-        axes[1].bar(
+        ax.bar(
             lane_plot.coverage_band,
             lane_plot.exact_match_pct,
         )
-        axes[1].set_title(
-            'Exact Station/Lane Agreement',
+        ax.set_title(
+            'Station and Physical-Lane Coverage Agree Exactly',
             fontfamily=THEME_TITLE_FONT,
         )
-        axes[1].set_xlabel('Station Observed Coverage Band')
-        axes[1].set_ylabel('Rows Matching Exactly (%)')
-        axes[1].set_ylim(THEME_AXIS_MIN_ZERO, THEME_PERCENT_AXIS_MAX)
-        axes[1].grid(axis=THEME_GRID_AXIS_Y, alpha=THEME_GRID_ALPHA_MEDIUM)
-        axes[1].grid(axis=THEME_GRID_AXIS_X, visible=THEME_GRID_VISIBLE_OFF)
+        ax.set_xlabel('Station Observed Coverage Band')
+        ax.set_ylabel('Rows Matching Exactly (%)')
+        ax.set_ylim(THEME_AXIS_MIN_ZERO, THEME_PERCENT_AXIS_MAX)
+        ax.grid(axis=THEME_GRID_AXIS_Y, alpha=THEME_GRID_ALPHA_MEDIUM)
+        ax.grid(axis=THEME_GRID_AXIS_X, visible=THEME_GRID_VISIBLE_OFF)
+        ax.tick_params(axis=THEME_GRID_AXIS_X, rotation=THEME_ROTATION_LARGE)
 
-        for ax in axes:
-            ax.tick_params(axis=THEME_GRID_AXIS_X, rotation=THEME_ROTATION_LARGE)
-
-        fig.suptitle(
-            'Lane Audit Uses Metadata-Defined Physical Lanes, Not Padded Slots',
-            fontfamily=THEME_TITLE_FONT,
-            fontsize=THEME_SUPTITLE_SIZE,
+        fig.text(
+            0.5,
+            0.015,
+            'Physical lane slots are defined from metadata; padded schema slots are excluded.',
+            ha=THEME_ALIGN_CENTER,
+            fontsize=THEME_ANNOTATION_SIZE,
         )
-        fig.tight_layout()
+        fig.tight_layout(rect=THEME_TIGHT_RECT_045)
         fig.savefig(
             BATCH_3_IMAGE_FOLDER / 'traffic_b3_lane_consistency.png',
             dpi=THEME_DPI,
@@ -7111,19 +7175,8 @@ def run_batch_5_part_1():
             alpha=THEME_FILL_ALPHA,
         )
 
-        if not control_summary.empty:
-            control_plot = control_summary.loc[
-                control_summary.relative_minute.le(0)
-            ]
-
-            ax.plot(
-                control_plot.relative_minute,
-                control_plot[median_col],
-                marker=THEME_MARKER_PRIMARY,
-                linewidth=THEME_LINEWIDTH_SECONDARY,
-                linestyle=THEME_LINESTYLE_DASHED,
-                label='Matched non-onset controls',
-            )
+        # The superseded congested-allowed controls are no longer plotted.
+        # The free-flow control comparison is Batch 7B (Figure 5).
 
         ax.axvline(
             0,
@@ -7547,6 +7600,9 @@ def batch_5_part_2_find_state_entry(
         candidate.start_time - anchor
     ).dt.total_seconds() / 60
 
+    # A state that ended before the anchor cannot be participation in this
+    # episode. States in progress at the anchor were handled above, so the
+    # fallback only accepts states that are still active at or after it.
     candidate = candidate.loc[
         candidate.lag_minutes.ge(
             -BATCH_5_PART_2_STATE_MATCH_BEFORE_MINUTES
@@ -7554,6 +7610,7 @@ def batch_5_part_2_find_state_entry(
         & candidate.lag_minutes.le(
             BATCH_5_PART_2_STATE_MATCH_AFTER_MINUTES
         )
+        & candidate.end_time.ge(anchor)
     ].copy()
 
     if candidate.empty:
@@ -8707,11 +8764,11 @@ def batch_5_part_3_product_limit_duration(durations, observed):
             ]
         )
 
+    # All distinct times, recovery or censoring. Survival only changes at
+    # times with recoveries; censor-only times keep the curve running to
+    # the longest duration and carry their censor counts.
     event_times = sorted(
-        frame.loc[
-            frame.observed,
-            'duration',
-        ].unique()
+        frame.duration.unique()
     )
 
     survival = 1.0
@@ -8997,10 +9054,42 @@ def run_batch_5_part_3():
         recovery.state_end_time - recovery.anchor_time
     ).dt.total_seconds() / 60
 
+    # Carry the censoring flag from the state inventory. A right-censored
+    # state ended with the observable record, not with a recovery.
+    censor_lookup = state_events[
+        ['station_id', 'start_time', 'right_censored']
+    ].rename(columns={
+        'start_time': 'state_start_time',
+        'right_censored': 'state_right_censored',
+    })
+    recovery = recovery.merge(
+        censor_lookup,
+        on=['station_id', 'state_start_time'],
+        how='left',
+        validate='many_to_one',
+    )
+    if recovery.state_right_censored.isna().any():
+        raise ValueError(
+            'Batch 5 Part 3: some propagation states were not found in the '
+            'state-event inventory; censoring status unknown.'
+        )
+    recovery['state_right_censored'] = (
+        recovery.state_right_censored.astype(bool)
+    )
+
     recovery.to_csv(
         output / 'batch_5_part_3_episode_station_recovery.csv',
         index=False,
     )
+
+    print(
+        'Batch 5 Part 3: right-censored station states excluded from '
+        f'recovery order: {int(recovery.state_right_censored.sum())}',
+        flush=True,
+    )
+    recovery = recovery.loc[
+        ~recovery.state_right_censored
+    ].copy()
 
     recovery_summary_rows = []
 
@@ -12131,7 +12220,7 @@ def run_batch_7_part_1():
         '- `LIMITATIONS.md` — scope and inferential limitations.',
         '- `FIGURES.md` — figure-by-figure interpretation.',
         '- `audit_reports/` — complete batch-by-batch paper trail.',
-        '- `portfolio_figures/` — shortlisted presentation figures.','',
+        '- `images/` — final and supporting figures referenced directly; no duplicate figure package is created.','',
         '## Status','',
         'The analytical phase is complete. Batch 7 packages the work for repository and portfolio presentation.'
     ]
@@ -12199,29 +12288,38 @@ def run_batch_7_part_1():
 # ===================== BATCH 7 — PART 2. PORTFOLIO FIGURE PACKAGE =====================
 
 def run_batch_7_part_2():
-    output=BATCH_7_REPORT_FOLDER/'part_2_figure_package'
+    output = BATCH_7_REPORT_FOLDER / 'part_2_figure_package'
     if output.exists():
-        raise ValueError(f'Batch 7 Part 2 output exists: {output}. Choose a new folder; no overwrite.')
+        raise ValueError(
+            f'Batch 7 Part 2 output exists: {output}. Choose a new folder; no overwrite.'
+        )
     output.mkdir(parents=True)
-    manifest_path=BATCH_7_BATCH6_PORTFOLIO_FOLDER/'batch_6_figure_manifest.csv'
-    if not manifest_path.exists(): raise FileNotFoundError(manifest_path)
-    if BATCH_7_PORTFOLIO_FIGURE_FOLDER.exists():
-        raise ValueError(f'{BATCH_7_PORTFOLIO_FIGURE_FOLDER} already exists; no automatic overwrite.')
-    BATCH_7_PORTFOLIO_FIGURE_FOLDER.mkdir()
-    manifest=pd.read_csv(manifest_path)
-    shortlist=manifest.loc[manifest.recommendation.isin(['KEEP','KEEP_SUPPORTING'])].copy()
-    rows=[]
-    for r in shortlist.itertuples():
-        source=Path(r.figure); dest=BATCH_7_PORTFOLIO_FIGURE_FOLDER/source.name
-        status='MISSING'
-        if source.exists():
-            dest.write_bytes(source.read_bytes()); status='COPIED'
-        rows.append({'source':str(source),'destination':str(dest),'recommendation':r.recommendation,'section':r.section,'status':status})
-    log=pd.DataFrame(rows)
-    log.to_csv(output/'batch_7_figure_copy_log.csv',index=False)
-    (output/'batch_7_part_2_summary.txt').write_text(log.to_string(index=False)+'\n')
+    manifest_path = (
+        BATCH_7_BATCH6_PORTFOLIO_FOLDER / 'batch_6_figure_manifest.csv'
+    )
+    if not manifest_path.exists():
+        raise FileNotFoundError(manifest_path)
+
+    manifest = pd.read_csv(manifest_path)
+    shortlist = manifest.loc[
+        manifest.recommendation.isin(['KEEP', 'KEEP_SUPPORTING'])
+    ].copy()
+    shortlist['source_exists'] = shortlist.figure.map(
+        lambda value: Path(value).exists()
+    )
+    shortlist['presentation_path'] = shortlist.figure.astype(str)
+    shortlist.to_csv(
+        output / 'batch_7_figure_reference_log.csv',
+        index=False,
+    )
+    (output / 'batch_7_part_2_summary.txt').write_text(
+        shortlist.to_string(index=False) + '\n'
+    )
     print('\nBATCH 7 — PART 2 COMPLETE')
-    print(f'Copied {int(log.status.eq("COPIED").sum())}/{len(log)} shortlisted figures.')
+    print(
+        'Final figures remain in images/; '
+        'no duplicate portfolio figure folder is created.'
+    )
 
 
 # ===================== BATCH 7 — PART 3. FINAL REPOSITORY READINESS =====================
@@ -12240,7 +12338,7 @@ def run_batch_7_part_3():
         ('FIGURES.md',BATCH_7_FIGURES.exists()),
         ('audit_reports/',Path('audit_reports').exists()),
         ('images/',Path('images').exists()),
-        ('portfolio_figures/',BATCH_7_PORTFOLIO_FIGURE_FOLDER.exists()),
+        ('final figures referenced directly from images/', Path('images').exists()),
     ]
     audit=pd.DataFrame(checks,columns=['item','exists'])
     audit.to_csv(output/'batch_7_repository_readiness.csv',index=False)
@@ -12258,7 +12356,7 @@ def run_batch_7_part_3():
         {'item':'Results generated','complete':BATCH_7_RESULTS.exists()},
         {'item':'Limitations generated','complete':BATCH_7_LIMITATIONS.exists()},
         {'item':'Figure guide generated','complete':BATCH_7_FIGURES.exists()},
-        {'item':'Portfolio figure folder assembled','complete':BATCH_7_PORTFOLIO_FIGURE_FOLDER.exists()},
+        {'item':'Final figures referenced directly from images/','complete':Path('images').exists()},
         {'item':'Personal-language edit','complete':False},
         {'item':'Git commit/push','complete':False},
         {'item':'Portfolio-site integration','complete':False},
@@ -12308,9 +12406,9 @@ def batch_7a_time_period(timestamp):
 def batch_7a_load_full_day_corridor(station_ids):
     station_set = set(int(value) for value in station_ids)
 
-    if BATCH_7A_FULL_DAY_CACHE.exists():
+    if BATCH_7_FULL_DAY_CONTEXT_CACHE.exists():
         context = pd.read_parquet(
-            BATCH_7A_FULL_DAY_CACHE
+            BATCH_7_FULL_DAY_CONTEXT_CACHE
         )
 
         context['station_id'] = pd.to_numeric(
@@ -12326,7 +12424,7 @@ def batch_7a_load_full_day_corridor(station_ids):
 
         print(
             f'Batch 7A full-day context: using cache '
-            f'{BATCH_7A_FULL_DAY_CACHE}',
+            f'{BATCH_7_FULL_DAY_CONTEXT_CACHE}',
             flush=True,
         )
 
@@ -12459,27 +12557,38 @@ def batch_7a_load_full_day_corridor(station_ids):
             'Duplicate station/timestamp rows remain.'
         )
 
-    BATCH_7A_FULL_DAY_CACHE.parent.mkdir(
+    BATCH_7_FULL_DAY_CONTEXT_CACHE.parent.mkdir(
         parents=True,
         exist_ok=True,
     )
 
     context.to_parquet(
-        BATCH_7A_FULL_DAY_CACHE,
+        BATCH_7_FULL_DAY_CONTEXT_CACHE,
         index=False,
     )
 
     print(
         f'Batch 7A full-day context cached: '
-        f'{BATCH_7A_FULL_DAY_CACHE}',
+        f'{BATCH_7_FULL_DAY_CONTEXT_CACHE}',
         flush=True,
     )
 
     return context
 
 
-def batch_7a_merge_state_events(events, gap_minutes):
+def batch_7a_merge_state_events(events, gap_minutes, observed_data):
+    """
+    Merge same-station, same-date states separated by a short gap.
+
+    A gap is merged only when every five-minute interval inside it is present
+    in observed_data (the 100%-observed rows). Gaps containing missing rows are
+    unobserved, not short recoveries, and are never bridged.
+    """
     rows = []
+    observed_times = {
+        int(station_id): set(pd.to_datetime(group.timestamp))
+        for station_id, group in observed_data.groupby('station_id', sort=False)
+    }
 
     for station_id, station in events.groupby(
         'station_id',
@@ -12490,6 +12599,7 @@ def batch_7a_merge_state_events(events, gap_minutes):
             kind='stable',
         ).reset_index(drop=True)
 
+        station_times = observed_times.get(int(station_id), set())
         current = None
 
         for event in station.itertuples():
@@ -12519,9 +12629,20 @@ def batch_7a_merge_state_events(events, gap_minutes):
                 - current['end_time']
             ).total_seconds() / 60 - 5
 
+            gap_times = pd.date_range(
+                current['end_time'] + pd.Timedelta(minutes=5),
+                event_start - pd.Timedelta(minutes=5),
+                freq='5min',
+            )
+            gap_fully_observed = all(
+                stamp in station_times
+                for stamp in gap_times
+            )
+
             if (
                 same_date
                 and recovered_minutes <= gap_minutes
+                and gap_fully_observed
             ):
                 current['end_time'] = max(
                     current['end_time'],
@@ -12634,6 +12755,9 @@ def run_batch_7a():
         'duration_original':
             BATCH_7A_BATCH5_PART3_FOLDER
             / 'batch_5_part_3_duration_by_time_period.csv',
+        'duration_overall':
+            BATCH_7A_BATCH5_PART3_FOLDER
+            / 'batch_5_part_3_overall_duration_summary.csv',
         'recovery_curve':
             BATCH_7A_RECOVERY_CURVE_FILE,
         'leave_station':
@@ -12707,6 +12831,10 @@ def run_batch_7a():
 
     duration_original = pd.read_csv(
         required['duration_original']
+    )
+
+    duration_overall = pd.read_csv(
+        required['duration_overall']
     )
 
     recovery_curve_original = pd.read_csv(
@@ -13056,6 +13184,7 @@ def run_batch_7a():
         merged = batch_7a_merge_state_events(
             full_states,
             gap_minutes,
+            full_data,
         )
 
         merged = merged.loc[
@@ -13193,7 +13322,7 @@ def run_batch_7a():
     merge_series = [
         (
             'am_median_duration',
-            'AM 05:00–09:59',
+            'Starts 05:00–09:59',
         ),
         (
             'midday_median_duration',
@@ -13201,7 +13330,7 @@ def run_batch_7a():
         ),
         (
             'pm_median_duration',
-            'PM 15:00–19:59',
+            'Starts 15:00–19:59',
         ),
     ]
 
@@ -13309,7 +13438,24 @@ def run_batch_7a():
         recovery_curve_fixed.survival_probability,
         where=THEME_STEP_WHERE_POST,
         linewidth=THEME_SURVIVAL_LINEWIDTH,
+        label='Recovery survival',
     )
+
+    censored_points = recovery_curve_fixed.loc[
+        recovery_curve_fixed.censored.gt(0),
+        ['duration_minutes', 'survival_probability'],
+    ].copy()
+
+    if not censored_points.empty:
+        ax.plot(
+            censored_points.duration_minutes,
+            censored_points.survival_probability,
+            linestyle=THEME_LINESTYLE_NONE_B7A,
+            marker=THEME_CENSOR_MARKER_B7A,
+            markersize=THEME_CENSOR_MARKER_SIZE_B7A,
+            markeredgewidth=THEME_CENSOR_MARKER_EDGEWIDTH_B7A,
+            label='Right-censored',
+        )
 
     ax.set_title(
         'How Long Until a Sustained Congestion Episode Recovers?',
@@ -13327,6 +13473,9 @@ def run_batch_7a():
     )
     ax.grid(
         alpha=THEME_GRID_ALPHA_SUBTLE,
+    )
+    ax.legend(
+        frameon=THEME_LEGEND_FRAME,
     )
 
     fig.tight_layout()
@@ -14031,21 +14180,35 @@ def run_batch_7a():
     # --------------------------------------------------------
     # 10. Corrected leave-one-out chart
     # --------------------------------------------------------
+    if len(duration_overall) != 1:
+        raise ValueError(
+            'Expected exactly one overall duration-summary row for leave-one-out baselines.'
+        )
+
+    midday_rows = duration_original.loc[
+        duration_original.time_period.eq('Midday')
+    ]
+
+    if len(midday_rows) != 1:
+        raise ValueError(
+            'Expected exactly one Midday duration-summary row for leave-one-out baseline.'
+        )
+
     metrics = [
         (
             'overall_median_duration',
             'Overall median',
-            60.0,
+            float(duration_overall.iloc[0].median_duration_minutes),
         ),
         (
             'overall_p90_duration',
             'Overall p90',
-            355.0,
+            float(duration_overall.iloc[0].p90_duration_minutes),
         ),
         (
             'midday_median_duration',
             'Midday median',
-            170.0,
+            float(midday_rows.iloc[0].median_duration_minutes),
         ),
     ]
 
@@ -14296,12 +14459,19 @@ def run_batch_7a():
             f'{anchor.strftime("%b %-d %H:%M")}',
             fontfamily=THEME_TITLE_FONT,
         )
-        ax.set_xlabel(
-            'Time'
-        )
-        ax.set_ylabel(
-            'Station'
-        )
+        if row_index == THEME_GRID_ROWS_B7A - 1:
+            ax.set_xlabel(
+                'Time'
+            )
+        else:
+            ax.set_xlabel('')
+
+        if column_index == 0:
+            ax.set_ylabel(
+                'Station'
+            )
+        else:
+            ax.set_ylabel('')
 
     if heat_image is not None:
         colorbar = fig.colorbar(
@@ -14318,6 +14488,10 @@ def run_batch_7a():
         'Speed Evolution Across the Six Corridor Episodes',
         fontfamily=THEME_TITLE_FONT,
         fontsize=THEME_SUPTITLE_SIZE,
+    )
+    fig.subplots_adjust(
+        wspace=THEME_EPISODE_WSPACE_B7A,
+        hspace=THEME_EPISODE_HSPACE_B7A,
     )
 
     fig.savefig(
@@ -14438,40 +14612,8 @@ def run_batch_7a():
         index=False,
     )
 
-    if BATCH_7A_REVISED_FIGURE_FOLDER.exists():
-        raise ValueError(
-            f'{BATCH_7A_REVISED_FIGURE_FOLDER} already exists.'
-        )
-
-    BATCH_7A_REVISED_FIGURE_FOLDER.mkdir(
-        parents=True
-    )
-
-    shortlist = revised_manifest.loc[
-        revised_manifest.recommendation.isin(
-            [
-                'KEEP',
-                'KEEP_SUPPORTING',
-            ]
-        )
-    ].drop_duplicates(
-        subset=['figure'],
-        keep='last',
-    )
-
-    for row in shortlist.itertuples():
-        source = Path(
-            row.figure
-        )
-
-        if not source.exists():
-            continue
-
-        shutil.copy2(
-            source,
-            BATCH_7A_REVISED_FIGURE_FOLDER
-            / source.name,
-        )
+    # Final figures remain in images/. Do not create a second folder with
+    # duplicate filenames; the manifest records which image files are final.
 
     # --------------------------------------------------------
     # 13. Revised review documents
@@ -14732,7 +14874,7 @@ def run_batch_7a():
         '- Lane-difference audit plot.',
         '- Product-limit breakdown-probability plot.',
         '',
-        f'Revised presentation figures are in `{BATCH_7A_REVISED_FIGURE_FOLDER}/`.',
+        'Final presentation figures remain in `images/`; no duplicate copied figure folder is created.',
     ])
 
     BATCH_7A_FIGURES_REVISED_FILE.write_text(
@@ -14866,7 +15008,7 @@ def run_batch_7a():
         '- `METHODS_REVISED.md`',
         '- `RESULTS_REVISED.md`',
         '- `FIGURES_REVISED.md`',
-        '- `batch7a_corrective.py`',
+        '- `prepare_traffic.py`',
     ])
 
     BATCH_7A_CLAUDE_REVIEW_FILE.write_text(
@@ -14949,7 +15091,7 @@ def run_batch_7a():
         f'{top_pair.downstream_name}'
     )
     print(
-        f'Revised figures: {BATCH_7A_REVISED_FIGURE_FOLDER.resolve()}'
+        f'Revised figures remain in: {BATCH_7A_IMAGE_FOLDER.resolve()}'
     )
     print(
         'Claude packet: '
@@ -14957,6 +15099,1641 @@ def run_batch_7a():
     )
 
 
+
+
+# ===================== BATCH 7B. FINAL CODE SENSITIVITY CHECKS =====================
+def batch_7b_freeflow_matched_controls(
+    event_row,
+    station_frame,
+    station_onsets,
+):
+    """Match controls as before, additionally requiring t-5 speed > 50 mph."""
+    event_time = pd.Timestamp(event_row.start_time)
+    event_date = event_time.normalize()
+    event_is_weekend = event_time.dayofweek >= 5
+    event_half_hour_bin = event_time.hour * 2 + (event_time.minute // 30)
+
+    candidates = station_frame[
+        ['timestamp', 'speed_mph', 'flow_veh_5min', 'occupancy_fraction']
+    ].copy()
+
+    candidates['date'] = candidates.timestamp.dt.normalize()
+    candidates['is_weekend'] = candidates.timestamp.dt.dayofweek.ge(5)
+    candidates['half_hour_bin'] = (
+        candidates.timestamp.dt.hour * 2
+        + candidates.timestamp.dt.minute.floordiv(30)
+    )
+
+    candidates = candidates.loc[
+        candidates.is_weekend.eq(event_is_weekend)
+        & candidates.half_hour_bin.eq(event_half_hour_bin)
+        & candidates.date.ne(event_date)
+    ].copy()
+
+    onset_times = pd.to_datetime(station_onsets.start_time).sort_values()
+
+    if len(onset_times):
+        safe_mask = []
+        for timestamp in candidates.timestamp:
+            nearest_minutes = (
+                (onset_times - timestamp).abs().dt.total_seconds() / 60
+            ).min()
+            safe_mask.append(
+                nearest_minutes >= BATCH_5_PART_1_CONTROL_MINUTES_FROM_ONSET
+            )
+        candidates = candidates.loc[safe_mask].copy()
+
+    speed_lookup = (
+        station_frame[['timestamp', 'speed_mph']]
+        .drop_duplicates('timestamp')
+        .set_index('timestamp')
+        .speed_mph
+    )
+
+    candidates['pre5_speed_mph'] = (
+        candidates.timestamp - pd.Timedelta(minutes=5)
+    ).map(speed_lookup)
+
+    candidates = candidates.loc[
+        candidates.pre5_speed_mph.gt(
+            BATCH_7B_CONTROL_PRE_SPEED_MIN_MPH
+        )
+    ].copy()
+
+    candidates['date_distance_days'] = (
+        candidates.date - event_date
+    ).abs().dt.days
+
+    candidates = candidates.sort_values(
+        ['date_distance_days', 'timestamp'],
+        kind='stable',
+    )
+
+    selected = []
+
+    for candidate in candidates.itertuples():
+        profile = batch_5_part_1_extract_profile(
+            station_frame,
+            candidate.timestamp,
+            list(range(-30, 5, 5)),
+        )
+
+        if not profile.present.all():
+            continue
+
+        selected.append(candidate.timestamp)
+
+        if len(selected) >= BATCH_5_PART_1_CONTROLS_PER_EVENT:
+            break
+
+    return selected
+
+
+def batch_7b_plot_preonset_trajectories(profile_summary, freeflow_controls):
+    """Plot the last two pre-onset intervals without pooled boxplots."""
+    required_profile_columns = {
+        'event_set',
+        'relative_minute',
+        'median_speed_mph',
+        'median_flow_veh_5min',
+        'median_occupancy_fraction',
+    }
+    missing_profile = required_profile_columns - set(profile_summary.columns)
+    if missing_profile:
+        raise ValueError(
+            'Missing profile columns: ' + ', '.join(sorted(missing_profile))
+        )
+
+    required_control_columns = {
+        'relative_minute',
+        'speed_mph',
+        'flow_veh_5min',
+        'occupancy_fraction',
+        'present',
+    }
+    missing_control = required_control_columns - set(freeflow_controls.columns)
+    if missing_control:
+        raise ValueError(
+            'Missing control columns: ' + ', '.join(sorted(missing_control))
+        )
+
+    minutes = BATCH_7B_REPLOT_MINUTES
+    primary = profile_summary.loc[
+        profile_summary.event_set.eq('Primary LA events')
+        & profile_summary.relative_minute.isin(minutes)
+    ].sort_values('relative_minute')
+    persistent = profile_summary.loc[
+        profile_summary.event_set.eq('Persists below 40 mph through t+5')
+        & profile_summary.relative_minute.isin(minutes)
+    ].sort_values('relative_minute')
+
+    controls = (
+        freeflow_controls.loc[
+            freeflow_controls.present
+            & freeflow_controls.relative_minute.isin(minutes)
+        ]
+        .groupby('relative_minute', as_index=False)
+        .agg(
+            median_speed_mph=('speed_mph', 'median'),
+            median_flow_veh_5min=('flow_veh_5min', 'median'),
+            median_occupancy_fraction=('occupancy_fraction', 'median'),
+        )
+        .sort_values('relative_minute')
+    )
+
+    expected_minutes = set(minutes)
+    for label, frame in [
+        ('primary events', primary),
+        ('persistent events', persistent),
+        ('free-flow controls', controls),
+    ]:
+        observed_minutes = set(frame.relative_minute.tolist())
+        if observed_minutes != expected_minutes:
+            raise ValueError(
+                f'Incomplete pre-onset trajectory for {label}: '
+                f'expected {sorted(expected_minutes)}, got {sorted(observed_minutes)}'
+            )
+
+    fig, axes = plt.subplots(
+        1,
+        3,
+        figsize=THEME_FIGSIZE_B7B_PREONSET,
+    )
+
+    plot_specs = [
+        ('median_speed_mph', 'Speed', 'mph'),
+        ('median_flow_veh_5min', 'Flow', 'veh / 5 min'),
+        ('median_occupancy_fraction', 'Occupancy', 'fraction'),
+    ]
+
+    series_specs = [
+        (
+            primary,
+            'All abrupt events (n=10)',
+            THEME_COLOR_B7B_PRIMARY,
+            THEME_MARKER_B7B_PRIMARY,
+            THEME_LINESTYLE_B7B_PRIMARY,
+            THEME_LINEWIDTH_B7B_PRIMARY,
+        ),
+        (
+            persistent,
+            'Persistent subset (n=7)',
+            THEME_COLOR_B7B_PERSISTENT,
+            THEME_MARKER_B7B_PERSISTENT,
+            THEME_LINESTYLE_B7B_PERSISTENT,
+            THEME_LINEWIDTH_B7B_SENSITIVITY,
+        ),
+        (
+            controls,
+            'Free-flow controls (n=100)',
+            THEME_COLOR_B7B_CONTROL,
+            THEME_MARKER_B7B_CONTROL,
+            THEME_LINESTYLE_B7B_CONTROL,
+            THEME_LINEWIDTH_B7B_SENSITIVITY,
+        ),
+    ]
+
+    for ax, (column, title, ylabel) in zip(axes, plot_specs):
+        for frame, label, color, marker_style, line_style, linewidth in series_specs:
+            ax.plot(
+                frame.relative_minute,
+                frame[column],
+                color=color,
+                marker=marker_style,
+                linestyle=line_style,
+                linewidth=linewidth,
+                markersize=THEME_MARKER_SIZE_STANDARD,
+                label=label,
+            )
+
+        ax.set_title(title, fontfamily=THEME_TITLE_FONT)
+        ax.set_xlabel('Minutes Relative to Onset')
+        ax.set_ylabel(ylabel)
+        ax.set_xticks(minutes)
+        ax.grid(
+            axis=THEME_GRID_AXIS_Y,
+            alpha=THEME_GRID_ALPHA_LIGHT,
+        )
+
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(
+        handles,
+        labels,
+        loc=THEME_PREONSET_LEGEND_LOC,
+        bbox_to_anchor=THEME_PREONSET_LEGEND_ANCHOR,
+        ncol=THEME_PREONSET_LEGEND_NCOL,
+        frameon=THEME_LEGEND_FRAME,
+    )
+    fig.suptitle(
+        'Conditions During the Final 10 Minutes Before Abrupt Onset',
+        fontfamily=THEME_TITLE_FONT,
+        fontsize=THEME_SUPTITLE_SIZE_SMALL,
+    )
+    fig.tight_layout(rect=THEME_TIGHT_RECT_B5_BOX)
+    output_path = (
+        BATCH_7B_IMAGE_FOLDER
+        / 'traffic-b7b-preconditions-vs-freeflow-controls.png'
+    )
+    fig.savefig(
+        output_path,
+        dpi=THEME_DPI,
+        bbox_inches=THEME_BBOX,
+    )
+    plt.close(fig)
+    return output_path
+
+
+def run_batch_7b_replot():
+    missing = [
+        path
+        for path in [BATCH_7B_REPLOT_PROFILE_CSV, BATCH_7B_REPLOT_CONTROL_CSV]
+        if not path.exists()
+    ]
+    if missing:
+        raise FileNotFoundError(
+            'Missing Batch 7B replot inputs:\n' + '\n'.join(map(str, missing))
+        )
+
+    profile_summary = pd.read_csv(BATCH_7B_REPLOT_PROFILE_CSV)
+    freeflow_controls = pd.read_csv(BATCH_7B_REPLOT_CONTROL_CSV)
+    output_path = batch_7b_plot_preonset_trajectories(
+        profile_summary,
+        freeflow_controls,
+    )
+    print(f'Batch 7B pre-onset figure rebuilt: {output_path}')
+
+
+def run_batch_7b():
+    """Final code-only sensitivity checks; primary LA definition remains unchanged."""
+    output = BATCH_7B_REPORT_FOLDER
+
+    if output.exists():
+        raise ValueError(
+            f'{output} already exists. Choose a new folder; no automatic overwrite.'
+        )
+
+    required = {
+        'corridor_order':
+            BATCH_7A_BATCH4_FOLDER / 'batch_4_corridor_travel_order.csv',
+        'events':
+            BATCH_7A_BATCH4_FOLDER / 'batch_4_combined_event_inventory.csv',
+    }
+
+    missing = [
+        str(path)
+        for path in required.values()
+        if not path.exists()
+    ]
+
+    if missing:
+        raise FileNotFoundError(
+            'Missing Batch 7B inputs:\n' + '\n'.join(missing)
+        )
+
+    output.mkdir(parents=True)
+    BATCH_7B_IMAGE_FOLDER.mkdir(parents=True, exist_ok=True)
+
+    corridor = pd.read_csv(
+        required['corridor_order']
+    ).sort_values('travel_order')
+    corridor['station_id'] = pd.to_numeric(
+        corridor.station_id,
+        errors='raise',
+    ).astype('int64')
+    station_ids = corridor.station_id.tolist()
+
+    events = pd.read_csv(
+        required['events'],
+        parse_dates=['start_time', 'end_time'],
+    )
+    la = events.loc[
+        events.method.eq('LA_20drop_below40')
+    ].copy().sort_values('start_time')
+
+    if len(la) != 10:
+        print(
+            f'Batch 7B note: expected 10 primary LA events from the completed run; '
+            f'found {len(la)}.',
+            flush=True,
+        )
+
+    full_data = batch_7a_load_full_day_corridor(
+        station_ids
+    )
+
+    # --------------------------------------------------------
+    # 1. Persistence sensitivity. This does NOT redefine the primary LA rule.
+    # --------------------------------------------------------
+    sensitivity_rows = []
+    all_event_profiles = []
+    persistent_event_profiles = []
+
+    for event in la.itertuples():
+        station_id = int(event.station_id)
+        onset_time = pd.Timestamp(event.start_time)
+        station_frame = full_data.loc[
+            full_data.station_id.eq(station_id)
+        ].copy()
+
+        profile = batch_5_part_1_extract_profile(
+            station_frame,
+            onset_time,
+            BATCH_7B_PROFILE_MINUTES,
+        )
+        profile.insert(0, 'event_id', event.event_id)
+        profile.insert(1, 'station_id', station_id)
+        profile.insert(2, 'onset_time', onset_time)
+        all_event_profiles.append(profile)
+
+        indexed = (
+            station_frame[['timestamp', 'speed_mph']]
+            .drop_duplicates('timestamp')
+            .set_index('timestamp')
+            .speed_mph
+        )
+
+        def speed_at(offset):
+            timestamp = onset_time + pd.Timedelta(minutes=offset)
+            return (
+                float(indexed.loc[timestamp])
+                if timestamp in indexed.index
+                else np.nan
+            )
+
+        pre5_speed = speed_at(-5)
+        onset_speed = speed_at(0)
+        plus5_speed = speed_at(5)
+        plus10_speed = speed_at(10)
+
+        prewindow = profile.loc[
+            profile.present
+            & profile.relative_minute.between(
+                BATCH_7B_PREWINDOW_START_MINUTE,
+                BATCH_7B_PREWINDOW_END_MINUTE,
+            ),
+            'speed_mph',
+        ].dropna()
+        prewindow_median_speed = (
+            float(prewindow.median())
+            if len(prewindow)
+            else np.nan
+        )
+        prewindow_all_intervals_present = bool(
+            len(prewindow)
+            == (
+                (BATCH_7B_PREWINDOW_END_MINUTE
+                 - BATCH_7B_PREWINDOW_START_MINUTE) // 5
+                + 1
+            )
+        )
+        prewindow_free_flow = bool(
+            prewindow_all_intervals_present
+            and pd.notna(prewindow_median_speed)
+            and prewindow_median_speed > BATCH_7B_PREWINDOW_MEDIAN_MIN_MPH
+        )
+
+        persistent_5 = bool(
+            pd.notna(plus5_speed)
+            and plus5_speed < BATCH_7B_PERSISTENCE_SPEED_MAX_MPH
+        )
+        persistent_10 = bool(
+            persistent_5
+            and pd.notna(plus10_speed)
+            and plus10_speed < BATCH_7B_PERSISTENCE_SPEED_MAX_MPH
+        )
+        pre_onset_free_flow = bool(
+            pd.notna(pre5_speed)
+            and pre5_speed > BATCH_7B_CONTROL_PRE_SPEED_MIN_MPH
+        )
+
+        sensitivity_rows.append({
+            'event_id': event.event_id,
+            'station_id': station_id,
+            'onset_time': onset_time,
+            'speed_t_minus_5_mph': pre5_speed,
+            'speed_t_mph': onset_speed,
+            'speed_t_plus_5_mph': plus5_speed,
+            'speed_t_plus_10_mph': plus10_speed,
+            'pre_onset_above_50_mph': pre_onset_free_flow,
+            'prewindow_start_minute': BATCH_7B_PREWINDOW_START_MINUTE,
+            'prewindow_end_minute': BATCH_7B_PREWINDOW_END_MINUTE,
+            'prewindow_speed_observations': len(prewindow),
+            'prewindow_all_intervals_present': prewindow_all_intervals_present,
+            'prewindow_median_speed_mph': prewindow_median_speed,
+            'prewindow_median_above_50_mph': prewindow_free_flow,
+            'persists_below_40_through_t_plus_5': persistent_5,
+            'persists_below_40_through_t_plus_10': persistent_10,
+        })
+
+        if persistent_5:
+            persistent_event_profiles.append(profile.copy())
+
+    persistence = pd.DataFrame(sensitivity_rows)
+    persistence.to_csv(
+        output / 'batch_7b_abrupt_onset_persistence_sensitivity.csv',
+        index=False,
+    )
+
+    all_profiles = pd.concat(
+        all_event_profiles,
+        ignore_index=True,
+    )
+
+    persistent_profiles = (
+        pd.concat(
+            persistent_event_profiles,
+            ignore_index=True,
+        )
+        if persistent_event_profiles
+        else pd.DataFrame(columns=all_profiles.columns)
+    )
+
+    def summarize_profiles(frame, label):
+        if frame.empty:
+            return pd.DataFrame()
+        summary = (
+            frame.loc[frame.present]
+            .groupby('relative_minute', as_index=False)
+            .agg(
+                events=('event_id', 'nunique'),
+                median_speed_mph=('speed_mph', 'median'),
+                median_flow_veh_5min=('flow_veh_5min', 'median'),
+                median_occupancy_fraction=('occupancy_fraction', 'median'),
+            )
+        )
+        summary.insert(0, 'event_set', label)
+        return summary
+
+    persistence_profile_summary = pd.concat(
+        [
+            summarize_profiles(all_profiles, 'Primary LA events'),
+            summarize_profiles(
+                persistent_profiles,
+                'Persists below 40 mph through t+5',
+            ),
+        ],
+        ignore_index=True,
+    )
+
+    persistence_profile_summary.to_csv(
+        output / 'batch_7b_persistence_profile_sensitivity.csv',
+        index=False,
+    )
+
+    # --------------------------------------------------------
+    # 2. Matched-control sensitivity with t-5 speed > 50 mph.
+    # --------------------------------------------------------
+    control_profiles = []
+    control_match_rows = []
+
+    for event in la.itertuples():
+        station_id = int(event.station_id)
+        station_frame = full_data.loc[
+            full_data.station_id.eq(station_id)
+        ].copy()
+        station_onsets = la.loc[
+            la.station_id.eq(station_id)
+        ].copy()
+
+        controls = batch_7b_freeflow_matched_controls(
+            event,
+            station_frame,
+            station_onsets,
+        )
+
+        control_match_rows.append({
+            'event_id': event.event_id,
+            'station_id': station_id,
+            'onset_time': pd.Timestamp(event.start_time),
+            'controls_found': len(controls),
+        })
+
+        for control_number, control_time in enumerate(controls, 1):
+            profile = batch_5_part_1_extract_profile(
+                station_frame,
+                control_time,
+                BATCH_7B_PROFILE_MINUTES,
+            )
+            profile.insert(0, 'event_id', event.event_id)
+            profile.insert(1, 'station_id', station_id)
+            profile.insert(2, 'control_number', control_number)
+            profile.insert(3, 'control_anchor_time', pd.Timestamp(control_time))
+            control_profiles.append(profile)
+
+    control_matches = pd.DataFrame(control_match_rows)
+    control_matches.to_csv(
+        output / 'batch_7b_freeflow_control_match_counts.csv',
+        index=False,
+    )
+
+    freeflow_controls = (
+        pd.concat(control_profiles, ignore_index=True)
+        if control_profiles
+        else pd.DataFrame()
+    )
+
+    freeflow_controls.to_csv(
+        output / 'batch_7b_freeflow_matched_control_profiles.csv',
+        index=False,
+    )
+
+    event_minus5 = all_profiles.loc[
+        all_profiles.relative_minute.eq(-5)
+        & all_profiles.present
+    ].copy()
+
+    control_minus5 = (
+        freeflow_controls.loc[
+            freeflow_controls.relative_minute.eq(-5)
+            & freeflow_controls.present
+        ].copy()
+        if not freeflow_controls.empty
+        else pd.DataFrame()
+    )
+
+    comparison_rows = []
+    metric_specs = [
+        ('speed_mph', 'speed_mph'),
+        ('flow_veh_5min', 'flow_veh_5min'),
+        ('occupancy_fraction', 'occupancy_fraction'),
+    ]
+
+    for metric_name, column in metric_specs:
+        event_values = event_minus5[column].dropna()
+        control_values = (
+            control_minus5[column].dropna()
+            if not control_minus5.empty
+            else pd.Series(dtype='float64')
+        )
+
+        comparison_rows.append({
+            'metric': metric_name,
+            'event_n': len(event_values),
+            'event_median': event_values.median()
+                if len(event_values) else np.nan,
+            'event_q25': event_values.quantile(0.25)
+                if len(event_values) else np.nan,
+            'event_q75': event_values.quantile(0.75)
+                if len(event_values) else np.nan,
+            'control_n': len(control_values),
+            'control_median': control_values.median()
+                if len(control_values) else np.nan,
+            'control_q25': control_values.quantile(0.25)
+                if len(control_values) else np.nan,
+            'control_q75': control_values.quantile(0.75)
+                if len(control_values) else np.nan,
+        })
+
+    comparison = pd.DataFrame(comparison_rows)
+    comparison.to_csv(
+        output / 'batch_7b_minus5_event_vs_freeflow_controls.csv',
+        index=False,
+    )
+
+    # --------------------------------------------------------
+    # 3. Sensitivity figures only; primary event definition stays unchanged.
+    # --------------------------------------------------------
+    profile_plot = persistence_profile_summary.copy()
+    fig, ax = plt.subplots(
+        figsize=THEME_FIGSIZE_B7B_PROFILE
+    )
+
+    for event_set, group in profile_plot.groupby('event_set', sort=False):
+        linewidth = (
+            THEME_LINEWIDTH_B7B_PRIMARY
+            if event_set == 'Primary LA events'
+            else THEME_LINEWIDTH_B7B_SENSITIVITY
+        )
+        ax.plot(
+            group.relative_minute,
+            group.median_speed_mph,
+            marker=THEME_MARKER_PRIMARY,
+            linewidth=linewidth,
+            label=event_set,
+        )
+
+    ax.axvline(
+        THEME_AXIS_MIN_ZERO,
+        linestyle=THEME_LINESTYLE_DASHED,
+        linewidth=THEME_LINEWIDTH_REFERENCE,
+    )
+    ax.set_title(
+        'Abrupt-Onset Speed Profile Is Checked for Persistence',
+        fontfamily=THEME_TITLE_FONT,
+    )
+    ax.set_xlabel('Minutes Relative to Abrupt Onset')
+    ax.set_ylabel('Median Speed (mph)')
+    ax.grid(alpha=THEME_GRID_ALPHA_LIGHT)
+    ax.legend(frameon=THEME_LEGEND_FRAME)
+    fig.tight_layout()
+    fig.savefig(
+        BATCH_7B_IMAGE_FOLDER
+        / 'traffic-b7b-persistence-sensitivity-profiles.png',
+        dpi=THEME_DPI,
+        bbox_inches=THEME_BBOX,
+    )
+    plt.close(fig)
+
+    batch_7b_plot_preonset_trajectories(
+        persistence_profile_summary,
+        freeflow_controls,
+    )
+
+    survivors = int(
+        persistence.persists_below_40_through_t_plus_5.sum()
+    )
+    survivors_10 = int(
+        persistence.persists_below_40_through_t_plus_10.sum()
+    )
+    pre_free = int(
+        persistence.pre_onset_above_50_mph.sum()
+    )
+    total_controls = int(
+        control_matches.controls_found.sum()
+    )
+    prewindow_free_count = int(
+        persistence.prewindow_median_above_50_mph.sum()
+    )
+    failed_plus5_ids = [
+        str(value)
+        for value in persistence.loc[
+            ~persistence.persists_below_40_through_t_plus_5,
+            'event_id',
+        ].tolist()
+    ]
+    failed_plus10_ids = [
+        str(value)
+        for value in persistence.loc[
+            ~persistence.persists_below_40_through_t_plus_10,
+            'event_id',
+        ].tolist()
+    ]
+
+    status = {
+        'status': 'complete',
+        'created_utc': datetime.now(timezone.utc).isoformat(),
+        'primary_la_events': len(la),
+        'primary_definition_changed': False,
+        'persistence_sensitivity_rule':
+            'speed remains below 40 mph at t+5; primary LA event inventory unchanged',
+        'events_persisting_through_t_plus_5': survivors,
+        'events_persisting_through_t_plus_10': survivors_10,
+        'events_with_t_minus_5_above_50': pre_free,
+        'prewindow_freeflow_rule': (
+            f'median speed from t{BATCH_7B_PREWINDOW_START_MINUTE} to '
+            f't{BATCH_7B_PREWINDOW_END_MINUTE} > '
+            f'{BATCH_7B_PREWINDOW_MEDIAN_MIN_MPH} mph with all five-minute intervals present'
+        ),
+        'events_with_prewindow_median_above_50': prewindow_free_count,
+        'event_ids_failing_t_plus_5_persistence': failed_plus5_ids,
+        'event_ids_failing_t_plus_10_persistence': failed_plus10_ids,
+        'control_sensitivity_rule':
+            'same matching rules as Batch 5 Part 1 plus speed >50 mph at t-5',
+        'freeflow_controls_selected': total_controls,
+    }
+
+    (
+        output / 'batch_7b_status.json'
+    ).write_text(
+        json.dumps(status, indent=2)
+    )
+
+    print('\nBATCH 7B COMPLETE')
+    print(
+        f'Primary LA definition unchanged: {len(la)} events.'
+    )
+    print(
+        f'Persistence sensitivity: {survivors}/{len(la)} remain below 40 mph at t+5; '
+        f'{survivors_10}/{len(la)} remain below 40 mph through t+10.'
+    )
+    print(
+        f't-5 speed above 50 mph: {pre_free}/{len(la)} events.'
+    )
+    print(
+        f'Pre-window median speed above 50 mph '
+        f'(t{BATCH_7B_PREWINDOW_START_MINUTE} to t{BATCH_7B_PREWINDOW_END_MINUTE}): '
+        f'{prewindow_free_count}/{len(la)} events.'
+    )
+    print(
+        'Failed persistence at t+5 event IDs: '
+        + (', '.join(failed_plus5_ids) if failed_plus5_ids else 'none')
+    )
+    print(
+        'Failed persistence through t+10 event IDs: '
+        + (', '.join(failed_plus10_ids) if failed_plus10_ids else 'none')
+    )
+    print(
+        f'Free-flow matched controls selected: {total_controls}.'
+    )
+    print(
+        f'Reports: {output.resolve()}'
+    )
+
+
+
+# ============================================================
+# BIG C FULL CHART AUDIT — PART 1 DATA CHECKS ONLY
+# ============================================================
+
+
+def big_c_load_prepared_day_unfiltered(date_text, station_ids=None):
+    """Load one prepared day before the 100%-observed analytical filter."""
+    folder = PREPARED_DATA_FOLDER / f'date={date_text}'
+    paths = sorted(folder.glob('part-*.parquet'))
+    if not paths:
+        raise FileNotFoundError(f'No prepared parquet files found for {date_text}.')
+
+    columns = [
+        'timestamp',
+        'station_id',
+        'lane_type',
+        'observed_pct',
+        'flow_veh_5min',
+        'occupancy_fraction',
+        'speed_mph',
+        'invalid_timestamp',
+        'date_mismatch',
+        'invalid_station_id',
+        'invalid_speed',
+        'invalid_flow',
+        'invalid_occupancy',
+        'invalid_observed_pct',
+        'off_5min_grid',
+        'duplicate_station_timestamp',
+    ]
+
+    parts = []
+    for path in paths:
+        schema = set(pq.read_schema(path).names)
+        missing = set(columns) - schema
+        if missing:
+            raise ValueError(
+                f'{path}: missing columns: ' + ', '.join(sorted(missing))
+            )
+        frame = pd.read_parquet(path, columns=columns)
+        frame = frame.loc[frame.lane_type.eq('ML')].copy()
+        if station_ids is not None:
+            wanted = {int(value) for value in station_ids}
+            frame = frame.loc[frame.station_id.isin(wanted)].copy()
+        if not frame.empty:
+            parts.append(frame)
+
+    if not parts:
+        return pd.DataFrame(columns=columns + ['fully_observed_valid'])
+
+    day = pd.concat(parts, ignore_index=True)
+    day['station_id'] = pd.to_numeric(day.station_id, errors='raise').astype('int64')
+    day['timestamp'] = pd.to_datetime(day.timestamp)
+
+    duplicate_copies = day.duplicated(
+        ['station_id', 'timestamp'],
+        keep=False,
+    )
+
+    day['fully_observed_valid'] = (
+        ~day.invalid_timestamp.fillna(True)
+        & ~day.date_mismatch.fillna(True)
+        & ~day.invalid_station_id.fillna(True)
+        & ~day.invalid_speed.fillna(True)
+        & ~day.invalid_flow.fillna(True)
+        & ~day.invalid_occupancy.fillna(True)
+        & ~day.invalid_observed_pct.fillna(True)
+        & ~day.off_5min_grid.fillna(True)
+        & ~duplicate_copies
+        & day.timestamp.notna()
+        & day.observed_pct.eq(BATCH_4_FINAL_OBSERVED_PCT)
+    )
+
+    return day.sort_values(
+        ['station_id', 'timestamp'],
+        kind='stable',
+    ).reset_index(drop=True)
+
+
+def big_c_print_frame(title, frame, columns=None):
+    print('\n' + '=' * 78)
+    print(title)
+    print('=' * 78)
+    if frame.empty:
+        print('[no rows]')
+        return
+    shown = frame if columns is None else frame[columns]
+    print(shown.to_string(index=False))
+
+
+def run_big_c_audit_checks():
+    """Run D1-D7 from the full chart audit. No charts are redrawn here."""
+    output = BIG_C_AUDIT_REPORT_FOLDER
+    if output.exists():
+        raise ValueError(
+            f'{output} already exists. Choose a new audit folder; no automatic overwrite.'
+        )
+    output.mkdir(parents=True)
+
+    corridor_path = BATCH_7A_BATCH4_FOLDER / 'batch_4_corridor_travel_order.csv'
+    events_path = BATCH_7A_BATCH4_FOLDER / 'batch_4_combined_event_inventory.csv'
+    state_events_path = BATCH_7A_BATCH5_PART3_FOLDER / 'batch_5_part_3_state_events.csv'
+    recovery_curve_path = BATCH_7A_BATCH5_PART3_FOLDER / 'batch_5_part_3_recovery_product_limit.csv'
+    duration_overall_path = BATCH_7A_BATCH5_PART3_FOLDER / 'batch_5_part_3_overall_duration_summary.csv'
+    duration_period_path = BATCH_7A_BATCH5_PART3_FOLDER / 'batch_5_part_3_duration_by_time_period.csv'
+    leave_station_path = BATCH_7A_BATCH6_PART1_FOLDER / 'batch_6_leave_one_station_out_duration.csv'
+    leave_date_path = BATCH_7A_BATCH6_PART1_FOLDER / 'batch_6_leave_one_date_out_duration.csv'
+
+    required = [
+        corridor_path,
+        events_path,
+        state_events_path,
+        recovery_curve_path,
+        duration_overall_path,
+        duration_period_path,
+        leave_station_path,
+        leave_date_path,
+        BATCH_2_METADATA_FILE,
+    ]
+    missing = [str(path) for path in required if not path.exists()]
+    if missing:
+        raise FileNotFoundError('Missing Big C audit inputs:\n' + '\n'.join(missing))
+
+    corridor = pd.read_csv(corridor_path).sort_values('travel_order')
+    corridor['station_id'] = pd.to_numeric(corridor.station_id, errors='raise').astype('int64')
+    station_ids = corridor.station_id.tolist()
+
+    events = pd.read_csv(events_path, parse_dates=['start_time', 'end_time'])
+    abrupt = events.loc[events.method.eq('LA_20drop_below40')].copy().sort_values('start_time')
+    if len(abrupt) != BIG_C_AUDIT_EXPECTED_EVENT_COUNT:
+        print(
+            f'WARNING: expected {BIG_C_AUDIT_EXPECTED_EVENT_COUNT} abrupt events; '
+            f'found {len(abrupt)}.'
+        )
+
+    if not BATCH_7_FULL_DAY_CONTEXT_CACHE.exists():
+        raise FileNotFoundError(
+            f'Big C audit expects the existing full-day cache: {BATCH_7_FULL_DAY_CONTEXT_CACHE}'
+        )
+    full_data = pd.read_parquet(BATCH_7_FULL_DAY_CONTEXT_CACHE)
+    full_data['station_id'] = pd.to_numeric(full_data.station_id, errors='raise').astype('int64')
+    full_data['timestamp'] = pd.to_datetime(full_data.timestamp)
+    full_data = full_data.loc[full_data.station_id.isin(station_ids)].copy()
+
+    # --------------------------------------------------------
+    # D1. t-5 row for all 10 abrupt events.
+    # --------------------------------------------------------
+    d1_rows = []
+    for event in abrupt.itertuples():
+        onset = pd.Timestamp(event.start_time)
+        t_minus_5 = onset - pd.Timedelta(minutes=5)
+        match = full_data.loc[
+            full_data.station_id.eq(int(event.station_id))
+            & full_data.timestamp.eq(t_minus_5)
+        ]
+        if match.empty:
+            d1_rows.append({
+                'event_id': event.event_id,
+                'station_id': int(event.station_id),
+                'onset_time': onset,
+                't_minus_5': t_minus_5,
+                'speed_mph': np.nan,
+                'flow_veh_5min': np.nan,
+                'occupancy_fraction': np.nan,
+                'observed_pct': np.nan,
+                'row_present_in_100pct_analytic_data': False,
+                'physically_impossible_zero_flow_zero_occ_speed_gt50': False,
+            })
+            continue
+        row = match.iloc[0]
+        impossible = bool(
+            float(row.flow_veh_5min) == 0.0
+            and float(row.occupancy_fraction) == 0.0
+            and float(row.speed_mph) > 50.0
+        )
+        d1_rows.append({
+            'event_id': event.event_id,
+            'station_id': int(event.station_id),
+            'onset_time': onset,
+            't_minus_5': t_minus_5,
+            'speed_mph': row.speed_mph,
+            'flow_veh_5min': row.flow_veh_5min,
+            'occupancy_fraction': row.occupancy_fraction,
+            'observed_pct': row.observed_pct,
+            'row_present_in_100pct_analytic_data': True,
+            'physically_impossible_zero_flow_zero_occ_speed_gt50': impossible,
+        })
+
+    d1 = pd.DataFrame(d1_rows)
+    d1.to_csv(output / 'd1_abrupt_events_t_minus_5.csv', index=False)
+    big_c_print_frame(
+        'D1 — t-5 row for all abrupt events',
+        d1,
+        [
+            'event_id', 'station_id', 'onset_time', 'speed_mph',
+            'flow_veh_5min', 'occupancy_fraction', 'observed_pct',
+            'physically_impossible_zero_flow_zero_occ_speed_gt50',
+        ],
+    )
+    d1_bad = d1.loc[d1.physically_impossible_zero_flow_zero_occ_speed_gt50].copy()
+    print(f'\nD1 flagged impossible rows: {len(d1_bad)}')
+    if not d1_bad.empty:
+        print('D1 flagged event IDs: ' + ', '.join(d1_bad.event_id.astype(str)))
+
+    # --------------------------------------------------------
+    # D2. Lark Ellen sustained-state entries/exits and missing intervals.
+    # --------------------------------------------------------
+    d2_start = pd.Timestamp(BIG_C_AUDIT_D2_START)
+    d2_end = pd.Timestamp(BIG_C_AUDIT_D2_END)
+    d2_station = BIG_C_AUDIT_D2_STATION_ID
+
+    d2_full_day = full_data.loc[
+        full_data.station_id.eq(d2_station)
+        & full_data.timestamp.dt.date.eq(d2_start.date())
+    ].copy()
+    d2_states = batch_4_threshold_events(
+        d2_full_day,
+        d2_station,
+        BATCH_7A_STATE_THRESHOLD_MPH,
+        BATCH_7A_STATE_MIN_INTERVALS,
+    )
+    if not d2_states.empty:
+        d2_states = d2_states.loc[
+            d2_states.end_time.ge(d2_start)
+            & d2_states.start_time.le(d2_end)
+        ].copy()
+    d2_states.to_csv(output / 'd2_lark_ellen_sustained_states.csv', index=False)
+    big_c_print_frame(
+        'D2 — Lark Ellen sustained-state entries/exits, Mar 2 04:00-07:30',
+        d2_states,
+    )
+
+    d2_raw = big_c_load_prepared_day_unfiltered(
+        BIG_C_AUDIT_D2_DATE,
+        [d2_station],
+    )
+    d2_grid = pd.DataFrame({
+        'timestamp': pd.date_range(d2_start, d2_end, freq=BIG_C_AUDIT_GRID_FREQUENCY)
+    })
+    d2_source = d2_raw.loc[
+        d2_raw.station_id.eq(d2_station)
+        & d2_raw.timestamp.between(d2_start, d2_end)
+    ].copy()
+    d2_grid = d2_grid.merge(
+        d2_source[
+            [
+                'timestamp', 'observed_pct', 'speed_mph', 'flow_veh_5min',
+                'occupancy_fraction', 'fully_observed_valid',
+            ]
+        ],
+        on='timestamp',
+        how='left',
+    )
+    d2_grid['row_present'] = d2_grid.observed_pct.notna()
+    d2_grid['fully_observed_valid'] = d2_grid.fully_observed_valid.fillna(False).astype(bool)
+    d2_grid['not_fully_observed'] = ~d2_grid.fully_observed_valid
+    d2_grid.to_csv(output / 'd2_lark_ellen_interval_coverage.csv', index=False)
+    big_c_print_frame(
+        'D2 — Lark Ellen intervals that are not fully observed/valid',
+        d2_grid.loc[d2_grid.not_fully_observed],
+        [
+            'timestamp', 'row_present', 'observed_pct', 'speed_mph',
+            'flow_veh_5min', 'occupancy_fraction', 'fully_observed_valid',
+        ],
+    )
+    print(
+        f'\nD2 fully observed intervals: {int(d2_grid.fully_observed_valid.sum())}/'
+        f'{len(d2_grid)}'
+    )
+
+    # --------------------------------------------------------
+    # D3. Episode 1 observability through +120 minutes.
+    # --------------------------------------------------------
+    d3_start = pd.Timestamp(BIG_C_AUDIT_D3_START)
+    d3_end = pd.Timestamp(BIG_C_AUDIT_D3_END)
+    expected_d3 = len(pd.date_range(d3_start, d3_end, freq=BIG_C_AUDIT_GRID_FREQUENCY))
+    d3_rows = []
+    d3_missing_rows = []
+    for station in corridor.itertuples():
+        sid = int(station.station_id)
+        times = set(
+            full_data.loc[
+                full_data.station_id.eq(sid)
+                & full_data.timestamp.between(d3_start, d3_end),
+                'timestamp',
+            ].tolist()
+        )
+        expected_times = pd.date_range(d3_start, d3_end, freq=BIG_C_AUDIT_GRID_FREQUENCY)
+        missing_times = [stamp for stamp in expected_times if stamp not in times]
+        d3_rows.append({
+            'station_id': sid,
+            'station_name': station.Name,
+            'fully_observed_intervals': len(times),
+            'expected_intervals': expected_d3,
+            'missing_intervals': len(missing_times),
+            'complete_through_plus_120': len(missing_times) == 0,
+        })
+        for stamp in missing_times:
+            d3_missing_rows.append({
+                'station_id': sid,
+                'station_name': station.Name,
+                'timestamp': stamp,
+            })
+
+    d3 = pd.DataFrame(d3_rows)
+    d3_missing = pd.DataFrame(d3_missing_rows)
+    d3.to_csv(output / 'd3_episode1_observability_counts.csv', index=False)
+    d3_missing.to_csv(output / 'd3_episode1_missing_intervals.csv', index=False)
+    big_c_print_frame('D3 — Episode 1 fully observed interval counts', d3)
+    big_c_print_frame('D3 — Episode 1 missing intervals', d3_missing)
+
+    # --------------------------------------------------------
+    # D4. Survival-curve support and tail length.
+    # --------------------------------------------------------
+    state_events = pd.read_csv(
+        state_events_path,
+        parse_dates=['start_time', 'end_time'],
+    )
+    recovery_curve = pd.read_csv(recovery_curve_path)
+    state_events['recovery_observed'] = ~state_events.right_censored.fillna(False)
+
+    d4_summary = pd.DataFrame([{
+        'state_event_count': len(state_events),
+        'right_censored_count': int(state_events.right_censored.fillna(False).sum()),
+        'max_duration_all_minutes': float(state_events.duration_minutes.max()),
+        'max_observed_recovery_duration_minutes': float(
+            state_events.loc[state_events.recovery_observed, 'duration_minutes'].max()
+        ),
+        'max_censored_duration_minutes': float(
+            state_events.loc[~state_events.recovery_observed, 'duration_minutes'].max()
+        ),
+        'current_curve_last_duration_minutes': float(recovery_curve.duration_minutes.max()),
+        'curve_reaches_longest_observed_or_censored_time': bool(
+            recovery_curve.duration_minutes.max() >= state_events.duration_minutes.max()
+        ),
+        'expected_censored_count_matches_62': bool(
+            int(state_events.right_censored.fillna(False).sum())
+            == BIG_C_AUDIT_EXPECTED_CENSORED_COUNT
+        ),
+    }])
+    d4_summary.to_csv(output / 'd4_survival_curve_tail_check.csv', index=False)
+    big_c_print_frame('D4 — Survival curve tail and censoring check', d4_summary)
+
+    # Identify censor-only times missing from current curve rows.
+    curve_times = set(pd.to_numeric(recovery_curve.duration_minutes, errors='coerce').dropna())
+    censored_times = sorted(
+        pd.to_numeric(
+            state_events.loc[~state_events.recovery_observed, 'duration_minutes'],
+            errors='coerce',
+        ).dropna().unique()
+    )
+    missing_censor_times = [value for value in censored_times if value not in curve_times]
+    d4_censor_times = pd.DataFrame({'censor_time_missing_from_current_curve_rows': missing_censor_times})
+    d4_censor_times.to_csv(output / 'd4_censor_times_missing_from_curve.csv', index=False)
+    print(f'\nD4 censor-only times absent from current curve rows: {len(missing_censor_times)}')
+
+    # --------------------------------------------------------
+    # D5. Station order, lanes, spacing, total corridor length.
+    # --------------------------------------------------------
+    metadata = pd.read_csv(
+        BATCH_2_METADATA_FILE,
+        sep='\t',
+        dtype={'ID': 'Int64', 'Type': 'string', 'Name': 'string'},
+    )
+    metadata.columns = metadata.columns.str.strip()
+    metadata = metadata.loc[
+        metadata.ID.isin(station_ids)
+        & metadata.Type.astype(str).str.upper().eq('ML')
+    ].copy()
+    metadata['station_id'] = pd.to_numeric(metadata.ID, errors='raise').astype('int64')
+    metadata['Lanes'] = pd.to_numeric(metadata.Lanes, errors='coerce')
+
+    d5 = corridor[
+        ['station_id', 'travel_order', 'Name', 'Abs_PM']
+    ].merge(
+        metadata[['station_id', 'Lanes']],
+        on='station_id',
+        how='left',
+    ).sort_values('travel_order')
+    d5['distance_to_next_station_miles'] = (
+        d5.Abs_PM.shift(-1) - d5.Abs_PM
+    ).abs()
+    total_span = float(d5.Abs_PM.max() - d5.Abs_PM.min())
+    d5['total_corridor_span_miles'] = total_span
+    d5.to_csv(output / 'd5_station_order_spacing_lanes.csv', index=False)
+    big_c_print_frame('D5 — Station order, postmile, lanes and spacing', d5)
+    print(f'\nD5 total corridor span: {total_span:.3f} miles')
+
+    # --------------------------------------------------------
+    # D6. Verify leave-one-out centers are data-driven.
+    # --------------------------------------------------------
+    duration_overall = pd.read_csv(duration_overall_path)
+    duration_period = pd.read_csv(duration_period_path)
+    leave_station = pd.read_csv(leave_station_path)
+    leave_date = pd.read_csv(leave_date_path)
+    midday = duration_period.loc[duration_period.time_period.eq('Midday')]
+    if len(duration_overall) != 1 or len(midday) != 1:
+        raise ValueError('D6 could not resolve unique overall and Midday baseline rows.')
+
+    d6 = pd.DataFrame([
+        {
+            'metric': 'overall_median_duration',
+            'baseline_from_batch5_output': float(duration_overall.iloc[0].median_duration_minutes),
+            'leave_one_station_min': float(leave_station.overall_median_duration.min()),
+            'leave_one_station_max': float(leave_station.overall_median_duration.max()),
+            'leave_one_date_min': float(leave_date.overall_median_duration.min()),
+            'leave_one_date_max': float(leave_date.overall_median_duration.max()),
+        },
+        {
+            'metric': 'overall_p90_duration',
+            'baseline_from_batch5_output': float(duration_overall.iloc[0].p90_duration_minutes),
+            'leave_one_station_min': float(leave_station.overall_p90_duration.min()),
+            'leave_one_station_max': float(leave_station.overall_p90_duration.max()),
+            'leave_one_date_min': float(leave_date.overall_p90_duration.min()),
+            'leave_one_date_max': float(leave_date.overall_p90_duration.max()),
+        },
+        {
+            'metric': 'midday_median_duration',
+            'baseline_from_batch5_output': float(midday.iloc[0].median_duration_minutes),
+            'leave_one_station_min': float(leave_station.midday_median_duration.min()),
+            'leave_one_station_max': float(leave_station.midday_median_duration.max()),
+            'leave_one_date_min': float(leave_date.midday_median_duration.min()),
+            'leave_one_date_max': float(leave_date.midday_median_duration.max()),
+        },
+    ])
+    d6.to_csv(output / 'd6_leave_one_out_dynamic_baselines.csv', index=False)
+    big_c_print_frame('D6 — Leave-one-out baselines read from Batch 5 outputs', d6)
+    print('\nD6 code status: current run_batch_7a reads these baselines from CSV outputs; no 60/355/170 literals are used for the plotted centers.')
+
+    # --------------------------------------------------------
+    # D7. Raw repeated-value check for events 330 and 332.
+    # --------------------------------------------------------
+    d7_rows = []
+    d7_summary_rows = []
+    for event_id in BIG_C_AUDIT_EVENT_IDS_REPEAT_CHECK:
+        match_event = abrupt.loc[pd.to_numeric(abrupt.event_id, errors='coerce').eq(event_id)]
+        if match_event.empty:
+            d7_summary_rows.append({
+                'event_id': event_id,
+                'found': False,
+                'station_id': np.nan,
+                'onset_time': pd.NaT,
+                'speed_all_identical': False,
+                'flow_all_identical': False,
+                'occupancy_all_identical': False,
+                'triplet_all_identical': False,
+            })
+            continue
+
+        event = match_event.iloc[0]
+        sid = int(event.station_id)
+        onset = pd.Timestamp(event.start_time)
+        minutes = list(range(
+            BIG_C_AUDIT_REPEAT_START_MINUTE,
+            BIG_C_AUDIT_REPEAT_END_MINUTE + 1,
+            5,
+        ))
+        event_rows = []
+        for minute in minutes:
+            stamp = onset + pd.Timedelta(minutes=minute)
+            row = full_data.loc[
+                full_data.station_id.eq(sid)
+                & full_data.timestamp.eq(stamp)
+            ]
+            if row.empty:
+                record = {
+                    'event_id': event_id,
+                    'station_id': sid,
+                    'onset_time': onset,
+                    'relative_minute': minute,
+                    'timestamp': stamp,
+                    'speed_mph': np.nan,
+                    'flow_veh_5min': np.nan,
+                    'occupancy_fraction': np.nan,
+                    'observed_pct': np.nan,
+                }
+            else:
+                r = row.iloc[0]
+                record = {
+                    'event_id': event_id,
+                    'station_id': sid,
+                    'onset_time': onset,
+                    'relative_minute': minute,
+                    'timestamp': stamp,
+                    'speed_mph': r.speed_mph,
+                    'flow_veh_5min': r.flow_veh_5min,
+                    'occupancy_fraction': r.occupancy_fraction,
+                    'observed_pct': r.observed_pct,
+                }
+            d7_rows.append(record)
+            event_rows.append(record)
+
+        event_frame = pd.DataFrame(event_rows)
+        pre_repeat = event_frame.loc[event_frame.relative_minute.between(-30, -10)]
+        speed_unique = pre_repeat.speed_mph.dropna().nunique()
+        flow_unique = pre_repeat.flow_veh_5min.dropna().nunique()
+        occ_unique = pre_repeat.occupancy_fraction.dropna().nunique()
+        triplet_unique = pre_repeat[
+            ['speed_mph', 'flow_veh_5min', 'occupancy_fraction']
+        ].dropna().drop_duplicates().shape[0]
+        d7_summary_rows.append({
+            'event_id': event_id,
+            'found': True,
+            'station_id': sid,
+            'onset_time': onset,
+            'speed_all_identical_t_minus30_to_minus10': speed_unique == 1,
+            'flow_all_identical_t_minus30_to_minus10': flow_unique == 1,
+            'occupancy_all_identical_t_minus30_to_minus10': occ_unique == 1,
+            'triplet_all_identical_t_minus30_to_minus10': triplet_unique == 1,
+            'speed_unique_values': speed_unique,
+            'flow_unique_values': flow_unique,
+            'occupancy_unique_values': occ_unique,
+            'triplet_unique_rows': triplet_unique,
+        })
+
+    d7 = pd.DataFrame(d7_rows)
+    d7_summary = pd.DataFrame(d7_summary_rows)
+    d7.to_csv(output / 'd7_events_330_332_raw_profiles.csv', index=False)
+    d7_summary.to_csv(output / 'd7_events_330_332_repeat_summary.csv', index=False)
+    big_c_print_frame(
+        'D7 — Raw speed, flow and occupancy for events 330 and 332',
+        d7,
+        [
+            'event_id', 'station_id', 'onset_time', 'relative_minute',
+            'speed_mph', 'flow_veh_5min', 'occupancy_fraction', 'observed_pct',
+        ],
+    )
+    big_c_print_frame('D7 — Repeat-value summary', d7_summary)
+
+    d1_bad_ids = set(pd.to_numeric(d1_bad.event_id, errors='coerce').dropna().astype(int))
+    d7_ids = set(BIG_C_AUDIT_EVENT_IDS_REPEAT_CHECK)
+    d1_bad_dates = set(pd.to_datetime(d1_bad.onset_time).dt.date.astype(str)) if not d1_bad.empty else set()
+    print(
+        '\nD7 cross-check: D1 impossible-row event on Mar 2 early morning: '
+        + ('YES' if BIG_C_AUDIT_D2_DATE in d1_bad_dates else 'NO')
+    )
+    print(
+        'D7 cross-check: D1 impossible-row event is event 330 or 332: '
+        + ('YES' if bool(d1_bad_ids & d7_ids) else 'NO')
+    )
+
+    status = {
+        'status': 'complete',
+        'created_utc': datetime.now(timezone.utc).isoformat(),
+        'purpose': 'Big C full chart audit Part 1 only; no charts redrawn.',
+        'd1_flagged_impossible_rows': len(d1_bad),
+        'd2_not_fully_observed_intervals': int(d2_grid.not_fully_observed.sum()),
+        'd3_all_stations_complete_through_plus120': bool(d3.complete_through_plus_120.all()),
+        'd4_curve_reaches_longest_duration': bool(
+            d4_summary.iloc[0].curve_reaches_longest_observed_or_censored_time
+        ),
+        'd5_total_corridor_span_miles': total_span,
+        'd7_any_exact_repeated_triplet': bool(
+            d7_summary.get('triplet_all_identical_t_minus30_to_minus10', pd.Series(dtype=bool)).fillna(False).any()
+        ),
+    }
+    (output / 'big_c_audit_status.json').write_text(json.dumps(status, indent=2))
+
+    print('\n' + '=' * 78)
+    print('BIG C AUDIT PART 1 COMPLETE — NO CHARTS REDRAWN')
+    print('=' * 78)
+    print(f'Reports: {output.resolve()}')
+    print('Send the terminal output / CSV results back before the redraw pass.')
+
+
+def big_c_followup_t_minus_5_comparison(event_minus5, control_minus5):
+    """Same t-5 summary as run_batch_7b, for a given event/control row set."""
+    rows = []
+    for column in ['speed_mph', 'flow_veh_5min', 'occupancy_fraction']:
+        event_values = event_minus5[column].dropna()
+        control_values = control_minus5[column].dropna()
+        rows.append({
+            'metric': column,
+            'event_n': len(event_values),
+            'event_median': event_values.median() if len(event_values) else np.nan,
+            'event_q25': event_values.quantile(0.25) if len(event_values) else np.nan,
+            'event_q75': event_values.quantile(0.75) if len(event_values) else np.nan,
+            'control_n': len(control_values),
+            'control_median': control_values.median() if len(control_values) else np.nan,
+            'control_q25': control_values.quantile(0.25) if len(control_values) else np.nan,
+            'control_q75': control_values.quantile(0.75) if len(control_values) else np.nan,
+        })
+    return pd.DataFrame(rows)
+
+
+def run_big_c_followup_checks():
+    """Run D8-D10 from the chart audit. Report only; no charts are redrawn."""
+    output = BIG_C_FOLLOWUP_REPORT_FOLDER
+    if output.exists():
+        raise ValueError(
+            f'{output} already exists. Choose a new audit folder; no automatic overwrite.'
+        )
+
+    corridor_path = BATCH_7A_BATCH4_FOLDER / 'batch_4_corridor_travel_order.csv'
+    events_path = BATCH_7A_BATCH4_FOLDER / 'batch_4_combined_event_inventory.csv'
+    state_events_path = BATCH_7A_BATCH5_PART3_FOLDER / 'batch_5_part_3_state_events.csv'
+    control_profiles_path = BATCH_7B_REPORT_FOLDER / 'batch_7b_freeflow_matched_control_profiles.csv'
+    bottleneck_path = BATCH_7A_REPORT_FOLDER / 'batch_7a_bottleneck_pair_ranking.csv'
+
+    required = [
+        corridor_path,
+        events_path,
+        state_events_path,
+        control_profiles_path,
+        bottleneck_path,
+        BATCH_7_FULL_DAY_CONTEXT_CACHE,
+    ]
+    missing = [str(path) for path in required if not path.exists()]
+    if missing:
+        raise FileNotFoundError('Missing D8-D10 inputs:\n' + '\n'.join(missing))
+
+    output.mkdir(parents=True)
+
+    corridor = pd.read_csv(corridor_path).sort_values('travel_order')
+    corridor['station_id'] = pd.to_numeric(corridor.station_id, errors='raise').astype('int64')
+    station_ids = corridor.station_id.tolist()
+    station_names = dict(zip(corridor.station_id, corridor.Name))
+
+    events = pd.read_csv(events_path, parse_dates=['start_time', 'end_time'])
+    abrupt = events.loc[events.method.eq('LA_20drop_below40')].copy().sort_values('start_time')
+    abrupt['event_id_int'] = pd.to_numeric(abrupt.event_id, errors='raise').astype('int64')
+
+    full_data = pd.read_parquet(BATCH_7_FULL_DAY_CONTEXT_CACHE)
+    full_data['station_id'] = pd.to_numeric(full_data.station_id, errors='raise').astype('int64')
+    full_data['timestamp'] = pd.to_datetime(full_data.timestamp)
+    full_data = full_data.loc[full_data.station_id.isin(station_ids)].copy()
+
+    # --------------------------------------------------------
+    # D8. Stale-value rule.
+    # A row "repeats" when speed, flow and occupancy all equal the
+    # row exactly 5 minutes earlier at the same station.
+    # Runs of 3 or more identical intervals are invalid.
+    # --------------------------------------------------------
+    stale = full_data[
+        ['station_id', 'timestamp', 'speed_mph', 'flow_veh_5min', 'occupancy_fraction']
+    ].sort_values(['station_id', 'timestamp'], kind='stable').reset_index(drop=True)
+    previous = stale.groupby('station_id', sort=False)[
+        ['timestamp', 'speed_mph', 'flow_veh_5min', 'occupancy_fraction']
+    ].shift(1)
+    stale['repeats_previous'] = (
+        (stale.timestamp - previous.timestamp).eq(pd.Timedelta(minutes=5))
+        & stale.speed_mph.eq(previous.speed_mph)
+        & stale.flow_veh_5min.eq(previous.flow_veh_5min)
+        & stale.occupancy_fraction.eq(previous.occupancy_fraction)
+    )
+    stale['run_id'] = (~stale.repeats_previous).cumsum()
+    stale['run_length_intervals'] = stale.groupby('run_id').run_id.transform('size')
+    stale['stale_invalid'] = stale.run_length_intervals.ge(
+        BIG_C_FOLLOWUP_STALE_MIN_RUN_INTERVALS
+    )
+
+    d8_by_station = (
+        stale.groupby('station_id', sort=False)
+        .agg(
+            fully_observed_rows=('timestamp', 'size'),
+            rows_repeating_previous=('repeats_previous', 'sum'),
+            rows_invalid_run_ge3=('stale_invalid', 'sum'),
+        )
+        .reset_index()
+    )
+    d8_by_station['station_name'] = d8_by_station.station_id.map(station_names)
+    d8_by_station['pct_rows_invalid'] = (
+        100.0 * d8_by_station.rows_invalid_run_ge3 / d8_by_station.fully_observed_rows
+    )
+    d8_total = pd.DataFrame([{
+        'station_id': 'ALL',
+        'station_name': 'Corridor total',
+        'fully_observed_rows': int(d8_by_station.fully_observed_rows.sum()),
+        'rows_repeating_previous': int(d8_by_station.rows_repeating_previous.sum()),
+        'rows_invalid_run_ge3': int(d8_by_station.rows_invalid_run_ge3.sum()),
+        'pct_rows_invalid': 100.0 * d8_by_station.rows_invalid_run_ge3.sum()
+            / d8_by_station.fully_observed_rows.sum(),
+    }])
+    d8_by_station = pd.concat([d8_by_station, d8_total], ignore_index=True)
+    d8_by_station.to_csv(output / 'd8_stale_rows_by_station.csv', index=False)
+    big_c_print_frame(
+        'D8 — Stale-value rows removed (runs of 3+ identical intervals), by station',
+        d8_by_station,
+        [
+            'station_id', 'station_name', 'fully_observed_rows',
+            'rows_repeating_previous', 'rows_invalid_run_ge3', 'pct_rows_invalid',
+        ],
+    )
+
+    d8_runs = (
+        stale.loc[stale.stale_invalid]
+        .groupby('run_id', sort=False)
+        .agg(
+            station_id=('station_id', 'first'),
+            run_start=('timestamp', 'min'),
+            run_end=('timestamp', 'max'),
+            run_length_intervals=('run_length_intervals', 'first'),
+            speed_mph=('speed_mph', 'first'),
+            flow_veh_5min=('flow_veh_5min', 'first'),
+            occupancy_fraction=('occupancy_fraction', 'first'),
+        )
+        .reset_index(drop=True)
+        .sort_values(['run_length_intervals', 'run_start'], ascending=[False, True], kind='stable')
+    )
+    d8_runs['station_name'] = d8_runs.station_id.map(station_names)
+    d8_runs.to_csv(output / 'd8_stale_runs_all.csv', index=False)
+    big_c_print_frame(
+        f'D8 — Longest stale runs (top {BIG_C_FOLLOWUP_LONGEST_RUNS_TO_PRINT})',
+        d8_runs.head(BIG_C_FOLLOWUP_LONGEST_RUNS_TO_PRINT),
+        [
+            'station_id', 'station_name', 'run_start', 'run_end',
+            'run_length_intervals', 'speed_mph', 'flow_veh_5min', 'occupancy_fraction',
+        ],
+    )
+    print(f'\nD8 total invalid runs: {len(d8_runs)}')
+
+    invalid_rows = stale.loc[stale.stale_invalid, ['station_id', 'timestamp']]
+    window = pd.Timedelta(minutes=BIG_C_FOLLOWUP_EVENT_WINDOW_MINUTES)
+
+    d8_event_rows = []
+    for event in abrupt.itertuples():
+        onset = pd.Timestamp(event.start_time)
+        inside = invalid_rows.loc[
+            invalid_rows.station_id.eq(int(event.station_id))
+            & invalid_rows.timestamp.between(onset - window, onset + window)
+        ]
+        d8_event_rows.append({
+            'event_id': event.event_id_int,
+            'station_id': int(event.station_id),
+            'station_name': station_names.get(int(event.station_id)),
+            'onset_time': onset,
+            'invalid_rows_within_plus_minus_30': len(inside),
+            'invalid_relative_minutes': ', '.join(
+                str(int((stamp - onset).total_seconds() // 60))
+                for stamp in inside.timestamp.sort_values()
+            ),
+        })
+    d8_events = pd.DataFrame(d8_event_rows)
+    d8_events.to_csv(output / 'd8_stale_rows_in_abrupt_event_windows.csv', index=False)
+    big_c_print_frame('D8 — Stale rows inside ±30-minute windows of the abrupt events', d8_events)
+
+    state_events = pd.read_csv(state_events_path, parse_dates=['start_time', 'end_time'])
+    state_events['station_id'] = pd.to_numeric(state_events.station_id, errors='raise').astype('int64')
+    state_hits = []
+    for state in state_events.itertuples():
+        inside = invalid_rows.loc[
+            invalid_rows.station_id.eq(int(state.station_id))
+            & invalid_rows.timestamp.between(
+                pd.Timestamp(state.start_time),
+                pd.Timestamp(state.end_time),
+            )
+        ]
+        state_hits.append(len(inside))
+    state_events['stale_invalid_rows_inside'] = state_hits
+    d8_states_touched = state_events.loc[state_events.stale_invalid_rows_inside.gt(0)].copy()
+    d8_states_touched.to_csv(output / 'd8_sustained_states_with_stale_rows.csv', index=False)
+    d8_state_summary = pd.DataFrame([{
+        'sustained_state_events': len(state_events),
+        'states_containing_stale_rows': len(d8_states_touched),
+        'stale_rows_inside_states': int(state_events.stale_invalid_rows_inside.sum()),
+    }])
+    d8_state_summary.to_csv(output / 'd8_sustained_state_summary.csv', index=False)
+    big_c_print_frame('D8 — Stale rows inside sustained-congestion episodes', d8_state_summary)
+
+    # --------------------------------------------------------
+    # D9. Zero-vehicle rule: fully observed rows with flow = 0 and
+    # occupancy = 0 that still report a speed.
+    # --------------------------------------------------------
+    zero_mask = (
+        full_data.flow_veh_5min.eq(0)
+        & full_data.occupancy_fraction.eq(0)
+        & full_data.speed_mph.notna()
+    )
+    d9_rows = full_data.loc[
+        zero_mask,
+        ['station_id', 'timestamp', 'speed_mph', 'flow_veh_5min', 'occupancy_fraction', 'observed_pct'],
+    ].sort_values(['station_id', 'timestamp'], kind='stable').copy()
+    d9_rows['station_name'] = d9_rows.station_id.map(station_names)
+    d9_rows.to_csv(output / 'd9_zero_vehicle_rows_all.csv', index=False)
+
+    d9_by_station = (
+        full_data.assign(zero_vehicle_with_speed=zero_mask)
+        .groupby('station_id', sort=False)
+        .agg(
+            fully_observed_rows=('timestamp', 'size'),
+            zero_vehicle_rows=('zero_vehicle_with_speed', 'sum'),
+        )
+        .reset_index()
+    )
+    d9_by_station['station_name'] = d9_by_station.station_id.map(station_names)
+    d9_by_station.to_csv(output / 'd9_zero_vehicle_rows_by_station.csv', index=False)
+    big_c_print_frame('D9 — Zero-vehicle rows that report a speed, by station', d9_by_station)
+    big_c_print_frame(
+        f'D9 — Zero-vehicle rows (first {BIG_C_FOLLOWUP_D9_ZERO_ROWS_TO_PRINT}; '
+        'full list in d9_zero_vehicle_rows_all.csv)',
+        d9_rows.head(BIG_C_FOLLOWUP_D9_ZERO_ROWS_TO_PRINT),
+        ['station_id', 'station_name', 'timestamp', 'speed_mph', 'flow_veh_5min', 'occupancy_fraction'],
+    )
+    print(f'\nD9 total zero-vehicle rows: {len(d9_rows)}')
+
+    d9_start = pd.Timestamp(BIG_C_FOLLOWUP_D9_START)
+    d9_end = pd.Timestamp(BIG_C_FOLLOWUP_D9_END)
+    d9_day = big_c_load_prepared_day_unfiltered(BIG_C_FOLLOWUP_D9_DATE, station_ids)
+    d9_day = d9_day.loc[d9_day.timestamp.between(d9_start, d9_end)].copy()
+    d9_day['travel_order'] = d9_day.station_id.map(
+        dict(zip(corridor.station_id, corridor.travel_order))
+    )
+    d9_day['station_name'] = d9_day.station_id.map(station_names)
+    d9_day = d9_day.sort_values(['timestamp', 'travel_order'], kind='stable')
+    d9_day.to_csv(output / 'd9_mar2_0400_0630_all_stations.csv', index=False)
+    big_c_print_frame(
+        'D9 — All five stations, 2026-03-02 04:00-06:30 (before the 100%-observed filter)',
+        d9_day,
+        [
+            'timestamp', 'station_id', 'station_name', 'observed_pct',
+            'flow_veh_5min', 'occupancy_fraction', 'speed_mph', 'fully_observed_valid',
+        ],
+    )
+
+    # 7B t-5 comparison reruns.
+    event_rows = []
+    for event in abrupt.itertuples():
+        t_minus_5 = pd.Timestamp(event.start_time) - pd.Timedelta(minutes=5)
+        match = full_data.loc[
+            full_data.station_id.eq(int(event.station_id))
+            & full_data.timestamp.eq(t_minus_5)
+        ]
+        if match.empty:
+            continue
+        row = match.iloc[0]
+        event_rows.append({
+            'event_id': event.event_id_int,
+            'speed_mph': float(row.speed_mph),
+            'flow_veh_5min': float(row.flow_veh_5min),
+            'occupancy_fraction': float(row.occupancy_fraction),
+        })
+    event_minus5 = pd.DataFrame(event_rows)
+
+    controls = pd.read_csv(control_profiles_path)
+    control_minus5 = controls.loc[
+        controls.relative_minute.eq(-5)
+        & controls.present.astype(str).str.lower().eq('true')
+    ].copy()
+    control_zero = (
+        control_minus5.flow_veh_5min.eq(0)
+        & control_minus5.occupancy_fraction.eq(0)
+        & control_minus5.speed_mph.notna()
+    )
+    control_minus5_clean = control_minus5.loc[~control_zero].copy()
+    print(
+        f'\nD9 control t-5 rows: {len(control_minus5)}; '
+        f'zero-vehicle control rows removed: {int(control_zero.sum())}'
+    )
+
+    comparisons = []
+    current = big_c_followup_t_minus_5_comparison(event_minus5, control_minus5)
+    current.insert(0, 'scenario', 'all_10_current_controls_unfiltered')
+    comparisons.append(current)
+    for label, excluded_ids in BIG_C_FOLLOWUP_D9_EXCLUSION_SETS.items():
+        result = big_c_followup_t_minus_5_comparison(
+            event_minus5.loc[~event_minus5.event_id.isin(excluded_ids)],
+            control_minus5_clean,
+        )
+        result.insert(0, 'scenario', label + '_controls_zero_rule')
+        comparisons.append(result)
+    d9_comparison = pd.concat(comparisons, ignore_index=True)
+    d9_comparison.to_csv(output / 'd9_t_minus_5_comparison_reruns.csv', index=False)
+    big_c_print_frame('D9 — 7B t-5 comparison reruns', d9_comparison)
+
+    # --------------------------------------------------------
+    # D10. Queue-signature persistent-run counts next to pair spacing.
+    # --------------------------------------------------------
+    bottleneck = pd.read_csv(bottleneck_path)
+    postmile = dict(zip(corridor.station_id, corridor.Abs_PM))
+    bottleneck['pair_spacing_miles'] = (
+        bottleneck.downstream_station_id.map(postmile)
+        - bottleneck.upstream_station_id.map(postmile)
+    ).abs()
+    d10 = bottleneck[
+        [
+            'bottleneck_rank', 'upstream_station_id', 'upstream_name',
+            'downstream_station_id', 'downstream_name', 'pair_spacing_miles',
+            'persistent_queue_signature_runs_15min',
+            'median_downstream_minus_upstream_speed_when_signature',
+        ]
+    ].copy()
+    d10.to_csv(output / 'd10_queue_signature_runs_with_spacing.csv', index=False)
+    big_c_print_frame('D10 — Persistent queue-signature runs with pair spacing', d10)
+
+    status = {
+        'status': 'complete',
+        'created_utc': datetime.now(timezone.utc).isoformat(),
+        'purpose': 'Big C follow-up checks D8-D10 only; no charts redrawn.',
+        'd8_rows_invalid': int(d8_total.iloc[0].rows_invalid_run_ge3),
+        'd8_pct_rows_invalid': float(d8_total.iloc[0].pct_rows_invalid),
+        'd8_abrupt_events_with_stale_rows_in_window': int(
+            d8_events.invalid_rows_within_plus_minus_30.gt(0).sum()
+        ),
+        'd8_sustained_states_with_stale_rows': len(d8_states_touched),
+        'd9_zero_vehicle_rows': len(d9_rows),
+        'd9_zero_vehicle_control_rows_removed': int(control_zero.sum()),
+    }
+    (output / 'big_c_followup_status.json').write_text(json.dumps(status, indent=2))
+
+    print('\n' + '=' * 78)
+    print('BIG C FOLLOW-UP CHECKS D8-D10 COMPLETE — NO CHARTS REDRAWN')
+    print('=' * 78)
+    print(f'Reports: {output.resolve()}')
 
 
 # ===================== RUN ENABLED SECTIONS =====================
@@ -14990,6 +16767,10 @@ def main():
         'Batch 7 Part 2 portfolio figure package': RUN_BATCH_7_PART_2,
         'Batch 7 Part 3 repository readiness': RUN_BATCH_7_PART_3,
         'Batch 7A corrective challenge tests': RUN_BATCH_7A,
+        'Batch 7B final code sensitivity checks': RUN_BATCH_7B,
+        'Batch 7B pre-onset figure rebuild': RUN_BATCH_7B_REPLOT,
+        'Big C audit Part 1 data checks': RUN_BIG_C_AUDIT_CHECKS,
+        'Big C follow-up checks D8-D10': RUN_BIG_C_FOLLOWUP_CHECKS,
     }
     for label, enabled in switches.items():
         print(f'{label}: {"ON" if enabled else "OFF"}')
@@ -15080,6 +16861,18 @@ def main():
 
     if RUN_BATCH_7A:
         run_batch_7a()
+
+    if RUN_BATCH_7B:
+        run_batch_7b()
+
+    if RUN_BATCH_7B_REPLOT:
+        run_batch_7b_replot()
+
+    if RUN_BIG_C_AUDIT_CHECKS:
+        run_big_c_audit_checks()
+
+    if RUN_BIG_C_FOLLOWUP_CHECKS:
+        run_big_c_followup_checks()
 
 
 if __name__ == '__main__':

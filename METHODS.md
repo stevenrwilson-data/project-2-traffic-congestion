@@ -1,5 +1,7 @@
 # Methods
 
+> **ARCHIVED (2026-10-15).** First-pass version, superseded by `METHODS_REVISED.md` and the published page. Several numbers below are no longer current (for example the matched-control medians and the clustering robustness claim). Kept for the record only.
+
 ## Data
 
 Caltrans PeMS five-minute station data were analyzed for February 1–May 31, 2026. The final analysis uses a five-station eastbound I-10 corridor.

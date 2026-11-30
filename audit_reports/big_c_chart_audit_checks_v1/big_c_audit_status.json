@@ -1,0 +1,11 @@
+{
+  "status": "complete",
+  "created_utc": "2026-10-10T06:32:26.220562+00:00",
+  "purpose": "Big C full chart audit Part 1 only; no charts redrawn.",
+  "d1_flagged_impossible_rows": 1,
+  "d2_not_fully_observed_intervals": 2,
+  "d3_all_stations_complete_through_plus120": false,
+  "d4_curve_reaches_longest_duration": false,
+  "d5_total_corridor_span_miles": 1.2040000000000006,
+  "d7_any_exact_repeated_triplet": true
+}

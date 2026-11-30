@@ -1,0 +1,11 @@
+event_id,station_id,onset_time,speed_t_minus_5_mph,speed_t_mph,speed_t_plus_5_mph,speed_t_plus_10_mph,pre_onset_above_50_mph,prewindow_start_minute,prewindow_end_minute,prewindow_speed_observations,prewindow_all_intervals_present,prewindow_median_speed_mph,prewindow_median_above_50_mph,persists_below_40_through_t_plus_5,persists_below_40_through_t_plus_10
+1,716152,2026-02-01 11:10:00,64.0,37.7,40.0,50.3,True,-30,-10,5,True,63.4,True,False,False
+330,717185,2026-02-27 08:00:00,57.1,33.6,21.0,14.8,True,-30,-10,5,True,65.4,True,True,True
+332,717190,2026-02-27 08:00:00,58.3,33.7,21.6,15.7,True,-30,-10,5,True,63.3,True,True,True
+340,717198,2026-03-02 05:10:00,62.4,27.8,45.8,45.8,True,-30,-10,5,True,38.7,False,False,False
+342,717190,2026-03-02 05:15:00,57.9,35.7,19.6,11.2,True,-30,-10,5,True,67.4,True,True,True
+344,717185,2026-03-02 05:20:00,53.4,30.1,16.3,9.3,True,-30,-10,5,True,66.7,True,True,True
+346,717195,2026-03-02 05:20:00,53.8,27.9,66.9,43.1,True,-30,-10,5,True,53.8,True,False,False
+588,716152,2026-03-19 10:40:00,59.7,39.2,22.9,15.4,True,-30,-10,5,True,58.4,True,True,True
+1159,716152,2026-04-30 10:20:00,60.6,35.5,27.9,37.2,True,-30,-10,5,True,59.3,True,True,True
+1472,717185,2026-05-31 14:10:00,51.0,29.9,22.7,19.7,True,-30,-10,5,True,62.1,True,True,True

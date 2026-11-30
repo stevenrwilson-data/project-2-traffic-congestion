@@ -17,4 +17,6 @@
 - Lane-difference audit plot.
 - Product-limit breakdown-probability plot.
 
-Revised presentation figures are in `portfolio_figures_revised_v3/`.
+The pipeline writes these figures to `images/` with underscore `.png` names. The published page uses renamed hyphen `.webp` copies in `images/` (for example `traffic_b7a_leave_one_out_ranges.png` → `traffic-b7a-leave-one-out-ranges.webp`).
+
+The superseded Batch 5 Part 1 control chart (`traffic_b5p1_preconditions_vs_controls`) is not used; Figure 5 on the page is the Batch 7B free-flow control comparison.

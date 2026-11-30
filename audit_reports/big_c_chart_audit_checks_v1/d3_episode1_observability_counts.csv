@@ -1,0 +1,6 @@
+station_id,station_name,fully_observed_intervals,expected_intervals,missing_intervals,complete_through_plus_120
+717185,VINCENT 1,14,25,11,False
+717190,VINCENT 2,14,25,11,False
+716152,LARK ELLEN,14,25,11,False
+717195,AZUSA 1,14,25,11,False
+717198,AZUSA 2,14,25,11,False

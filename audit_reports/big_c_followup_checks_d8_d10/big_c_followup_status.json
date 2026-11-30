@@ -1,0 +1,11 @@
+{
+  "status": "complete",
+  "created_utc": "2026-10-15T08:08:34.636622+00:00",
+  "purpose": "Big C follow-up checks D8-D10 only; no charts redrawn.",
+  "d8_rows_invalid": 1792,
+  "d8_pct_rows_invalid": 1.0883229987185483,
+  "d8_abrupt_events_with_stale_rows_in_window": 3,
+  "d8_sustained_states_with_stale_rows": 8,
+  "d9_zero_vehicle_rows": 35,
+  "d9_zero_vehicle_control_rows_removed": 0
+}

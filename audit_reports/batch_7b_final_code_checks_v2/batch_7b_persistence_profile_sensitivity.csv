@@ -1,0 +1,27 @@
+event_set,relative_minute,events,median_speed_mph,median_flow_veh_5min,median_occupancy_fraction
+Primary LA events,-30,10,62.5,410.0,0.08395
+Primary LA events,-25,10,61.4,408.5,0.07815
+Primary LA events,-20,10,62.0,407.0,0.0802
+Primary LA events,-15,10,62.599999999999994,395.5,0.0759
+Primary LA events,-10,10,61.85,401.5,0.0747
+Primary LA events,-5,10,58.099999999999994,419.0,0.10875
+Primary LA events,0,10,33.650000000000006,242.0,0.31420000000000003
+Primary LA events,5,10,22.799999999999997,221.5,0.36295
+Primary LA events,10,10,17.7,240.0,0.3266
+Primary LA events,15,10,17.7,265.0,0.30305
+Primary LA events,20,10,23.15,265.0,0.2511
+Primary LA events,25,10,29.3,265.0,0.22355
+Primary LA events,30,9,45.3,270.0,0.1162
+Persists below 40 mph through t+5,-30,7,63.3,450.0,0.0893
+Persists below 40 mph through t+5,-25,7,63.3,450.0,0.0873
+Persists below 40 mph through t+5,-20,7,63.3,444.0,0.0914
+Persists below 40 mph through t+5,-15,7,63.3,421.0,0.0828
+Persists below 40 mph through t+5,-10,7,62.2,436.0,0.0804
+Persists below 40 mph through t+5,-5,7,57.9,430.0,0.1239
+Persists below 40 mph through t+5,0,7,33.7,286.0,0.3252
+Persists below 40 mph through t+5,5,7,21.6,260.0,0.4053
+Persists below 40 mph through t+5,10,7,15.4,260.0,0.4053
+Persists below 40 mph through t+5,15,7,12.8,270.0,0.4044
+Persists below 40 mph through t+5,20,7,11.3,270.0,0.3827
+Persists below 40 mph through t+5,25,7,10.6,270.0,0.3815
+Persists below 40 mph through t+5,30,6,14.65,301.0,0.3109

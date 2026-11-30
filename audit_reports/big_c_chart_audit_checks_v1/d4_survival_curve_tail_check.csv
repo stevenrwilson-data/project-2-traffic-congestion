@@ -1,0 +1,2 @@
+state_event_count,right_censored_count,max_duration_all_minutes,max_observed_recovery_duration_minutes,max_censored_duration_minutes,current_curve_last_duration_minutes,curve_reaches_longest_observed_or_censored_time,expected_censored_count_matches_62
+1457,62,735.0,555.0,735.0,555.0,False,True

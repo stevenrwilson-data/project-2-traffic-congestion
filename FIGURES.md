@@ -1,5 +1,7 @@
 # Figure Guide
 
+> **ARCHIVED (2026-10-15).** First-pass version, superseded by `FIGURES_REVISED.md` and the published page. Several numbers below are no longer current (for example the matched-control medians and the clustering robustness claim). Kept for the record only.
+
 ## Keep
 
 - `images/traffic_b3_threshold_sensitivity.png` — **Data validity**: Shows threshold choice does not materially damage corridor coverage.

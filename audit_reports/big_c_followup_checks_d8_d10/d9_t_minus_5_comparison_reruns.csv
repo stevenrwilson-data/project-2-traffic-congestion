@@ -1,0 +1,10 @@
+scenario,metric,event_n,event_median,event_q25,event_q75,control_n,control_median,control_q25,control_q75
+all_10_current_controls_unfiltered,speed_mph,10,58.099999999999994,54.625,60.375,100,63.0,57.575,69.1
+all_10_current_controls_unfiltered,flow_veh_5min,10,419.0,171.75,452.0,100,423.5,211.0,481.25
+all_10_current_controls_unfiltered,occupancy_fraction,10,0.10875,0.055325,0.1251,100,0.08725,0.045825,0.120725
+exclude_346_controls_zero_rule,speed_mph,9,58.3,57.1,60.6,100,63.0,57.575,69.1
+exclude_346_controls_zero_rule,flow_veh_5min,9,430.0,186.0,452.0,100,423.5,211.0,481.25
+exclude_346_controls_zero_rule,occupancy_fraction,9,0.1115,0.0575,0.1255,100,0.08725,0.045825,0.120725
+exclude_346_and_340_controls_zero_rule,speed_mph,8,58.099999999999994,56.175,59.925000000000004,100,63.0,57.575,69.1
+exclude_346_and_340_controls_zero_rule,flow_veh_5min,8,441.0,352.5,455.25,100,423.5,211.0,481.25
+exclude_346_and_340_controls_zero_rule,occupancy_fraction,8,0.1177,0.093875,0.1269,100,0.08725,0.045825,0.120725

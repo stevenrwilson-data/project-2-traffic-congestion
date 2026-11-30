@@ -1,5 +1,7 @@
 # Results
 
+> **ARCHIVED (2026-10-15).** First-pass version, superseded by `RESULTS_REVISED.md` and the published page. Several numbers below are no longer current (for example the matched-control medians and the clustering robustness claim). Kept for the record only.
+
 ## Final finding adjudication
 
 | finding_id | status | finding | evidence |

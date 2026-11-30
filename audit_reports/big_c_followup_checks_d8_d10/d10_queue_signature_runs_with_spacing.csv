@@ -1,0 +1,5 @@
+bottleneck_rank,upstream_station_id,upstream_name,downstream_station_id,downstream_name,pair_spacing_miles,persistent_queue_signature_runs_15min,median_downstream_minus_upstream_speed_when_signature
+1,716152,LARK ELLEN,717195,AZUSA 1,0.5600000000000023,172,9.299999999999995
+2,717190,VINCENT 2,716152,LARK ELLEN,0.3999999999999986,36,21.8
+3,717195,AZUSA 1,717198,AZUSA 2,0.1039999999999992,31,3.3000000000000043
+4,717185,VINCENT 1,717190,VINCENT 2,0.14000000000000057,6,2.349999999999998

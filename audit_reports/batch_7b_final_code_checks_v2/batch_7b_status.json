@@ -1,0 +1,24 @@
+{
+  "status": "complete",
+  "created_utc": "2026-10-10T04:18:59.672670+00:00",
+  "primary_la_events": 10,
+  "primary_definition_changed": false,
+  "persistence_sensitivity_rule": "speed remains below 40 mph at t+5; primary LA event inventory unchanged",
+  "events_persisting_through_t_plus_5": 7,
+  "events_persisting_through_t_plus_10": 7,
+  "events_with_t_minus_5_above_50": 10,
+  "prewindow_freeflow_rule": "median speed from t-30 to t-10 > 50 mph with all five-minute intervals present",
+  "events_with_prewindow_median_above_50": 9,
+  "event_ids_failing_t_plus_5_persistence": [
+    "1",
+    "340",
+    "346"
+  ],
+  "event_ids_failing_t_plus_10_persistence": [
+    "1",
+    "340",
+    "346"
+  ],
+  "control_sensitivity_rule": "same matching rules as Batch 5 Part 1 plus speed >50 mph at t-5",
+  "freeflow_controls_selected": 100
+}
